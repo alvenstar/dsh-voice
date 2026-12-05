@@ -1,5 +1,27 @@
 # Changelog / 更新日志
 
+## 0.4.1 — 2026-12-06
+
+- Barge-in is noise-resistant: the floor is the 30th percentile of the last 2 s
+  (×2.5), and the first frame uses it too, so speech right at the start of a
+  reply is heard.
+- Pre-roll starts at 60% of the barge threshold, keeping a softer first word
+  ("好的" before a louder "停吧").
+- A false trigger resumes the reply from the interrupted offset; a 2 s hold and a
+  temporary floor bump keep the same noise from cutting it again, while real
+  speech still interrupts after the hold.
+- Short noise transcripts (`The`, `嗯嗯`, kana/Hangul) are treated as "didn't
+  catch that" and roll back instead of being sent.
+- Windows-only platform declaration and the tuning file are documented.
+
+### 中文
+
+- 打断抗噪：底噪取最近 2 秒的 30 分位（×2.5），第一帧也用同一门槛，开头说话不再被漏掉。
+- 预录提前到打断门槛的 60%，较轻的第一个词（「好的」在「停吧」前面）也能留住。
+- 误触回滚：转写为空/噪声时从断点继续朗读；冷却 2 秒并临时抬高门槛，之后真说话仍能打断。
+- 短噪声转写（`The`、`嗯嗯`、假名/韩文）按没听清处理并回滚，不再当成你说的话提交。
+- 补充 Windows 平台声明和可调参数文档。
+
 ## 0.4.0 — 2026-12-06
 
 - Barge-in while the reply plays: 1 s window, 500 ms accumulated speech, adaptive

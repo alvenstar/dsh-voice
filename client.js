@@ -41,8 +41,8 @@ window.__ModuleLoader__.load({
      * A cough is a short burst and cannot fill it; real speech can, even with
      * the small dips between syllables. */
     const BARGE_ACTIVE_MS = 500
-    /** Levels kept to estimate the echoing floor while the reply plays. */
-    const ECHO_WINDOW = 10
+    /** Levels kept to estimate the echo/noise floor while the reply plays (2 s). */
+    const ECHO_WINDOW = 20
     /** Warm-up after a reply ends, so its tail cannot trip the silence detector. */
     const TAIL_GUARD_MS = 300
     /** Development tools (diagnostic journal and echo probe). Hidden in normal
@@ -318,6 +318,35 @@ window.__ModuleLoader__.load({
     }
 
     /**
+     * Whether a transcript is long enough to be a real interruption rather
+     * than a noise burst transcribed as a word ("The", "嗯").
+     *
+     * @param {string} text - transcription result.
+     * @returns {boolean} true when it should count as speech.
+     */
+    function isMeaningfulTranscript(text) {
+      const value = text.replace(/[^\p{L}\p{N}]/gu, '').toLowerCase()
+      if (value === '') return false
+      // A cough or a hum can come back as kana or another script; this plugin's
+      // voice UI is Chinese/English, so a transcript without Han or Latin is noise.
+      if (!/[\u4e00-\u9fffA-Za-z0-9]/.test(value)) return false
+      // A cough can come back as a mix of kana and a Han character ("は看");
+      // kana or Hangul anywhere means this is not a Chinese/English command.
+      if (/[\u3040-\u30ff\uac00-\ud7af]/.test(value)) return false
+      // Repeats of one character ("嗯嗯", "哼哼", "啊啊") are a cough, a hum or a
+      // laugh, not a turn.
+      if (/^([\p{L}\p{N}])\1+$/u.test(value)) return false
+      // Repeats of a filler ("嗯啊", "哦哦") are the same kind of noise.
+      if (/^[嗯啊哦呃唉哎诶呀哈呜哼咳呵嘿嘻呼嗝嚏]+$/.test(value)) return false
+      if (/^[\u4e00-\u9fff]+$/.test(value)) {
+        if (value.length >= 2) return true
+        return '停别不等慢改错换对'.includes(value)
+      }
+      if (/^[a-z]+$/.test(value)) return value.length >= 4
+      return value.length >= 2
+    }
+
+    /**
      * Explain a failure in one sentence.
      *
      * Microphone failures arrive as a bare DOMException whose `name` carries
@@ -476,6 +505,12 @@ window.__ModuleLoader__.load({
       const paused = React.useRef(false)
       /** Text from a pause, waiting to be joined with the rest of the sentence. */
       const pending = React.useRef('')
+      /** Playback offset to resume from if a barge-in turns out to be noise. */
+      const resumeOffset = React.useRef(undefined)
+      /** After a false barge, a short hold and a slightly higher floor let the
+       * reply continue while a real interruption still works. */
+      const bargeFloorOverride = React.useRef(0)
+      const bargeHoldUntil = React.useRef(0)
       /** Effective tuning, overridden by /voice/settings when the host serves it. */
       const settings = React.useRef({ ...SETTINGS_DEFAULTS })
       const capture = React.useRef(undefined)
@@ -597,6 +632,9 @@ window.__ModuleLoader__.load({
         busy.current = false
         paused.current = false
         pending.current = ''
+        resumeOffset.current = undefined
+        bargeFloorOverride.current = 0
+        bargeHoldUntil.current = 0
         setIsPaused(false)
         teardown()
         setCall(false)
@@ -771,18 +809,39 @@ window.__ModuleLoader__.load({
           if (run !== generation.current) return
           if (transcribeAbort.current === abort) transcribeAbort.current = undefined
           const text = result && result.ok ? String(result.value.text || '').trim() : ''
+          const meaningful = isMeaningfulTranscript(text)
           note('转写', result?.ok === true,
             result?.ok === true ? (text === '' ? '返回了空文本' : text) : explain(result?.error))
-          if (text === '') {
-            // A barge-in usually cuts the reply and leaves a short, clipped
-            // clip; one empty transcript must not end the whole conversation.
+          if (text === '' || !meaningful) {
+            // A false barge from rain, music or another voice must not lose the
+            // reply: resume it from where it stopped instead of just listening.
+            if (text !== '') note('转写', false, `环境音被转写成「${text}」，按没听清处理`, false)
             busy.current = false
+            if (resumeOffset.current !== undefined && armed.current && !paused.current) {
+              const at = resumeOffset.current
+              resumeOffset.current = undefined
+              // The same environment just produced a false interruption: let
+              // the resumed reply continue, but lift the floor a little and
+              // ignore barges for 2 s so the same noise cannot cut it again.
+              const ambient = Math.min(
+                Math.max(settings.current.bargeFloor, active.peak * 1.2),
+                settings.current.bargeFloor * 2,
+              )
+              bargeFloorOverride.current = Math.max(bargeFloorOverride.current, ambient)
+              bargeHoldUntil.current = Date.now() + 2000
+              note('通话', true, '没听清，从被打断处继续朗读（短暂降低打断灵敏度）')
+              setState('speaking')
+              setHint('没听清，继续朗读…')
+              void playLatest(true, at)
+              return
+            }
             setState('listening')
             note('通话', true, '这一句没听清，通话继续')
             void listen(settings.current.tailGuardMs)
             setHint(pending.current === '' ? '没听清，继续说…' : '后半句没听清，前文还在输入框')
             return
           }
+          resumeOffset.current = undefined
           // A pause may have put the first half of this sentence in the input
           // box already; submit the joined sentence instead of the tail alone.
           const combined = joinSpoken(pending.current, text)
@@ -1069,12 +1128,18 @@ window.__ModuleLoader__.load({
        * an AudioBufferSourceNode so the browser's echo canceller has a proper
        * reference and the sound can be stopped at any moment.
        */
-      const playLatest = async () => {
+      const playLatest = async (force = false, offset = 0) => {
         // Two turn-end edges close together must not start two sources: the
         // second would overwrite `playback.current`, orphaning the first
         // interval and stopping the wrong source when it later ends.
         if (playback.current !== undefined) return
-        if (playback.current !== undefined) return
+        // A normal new reply discards any pending "resume after a false barge"
+        // and re-enables barge-in.
+        if (!force) {
+          resumeOffset.current = undefined
+          bargeFloorOverride.current = 0
+          bargeHoldUntil.current = 0
+        }
         if (timer.current !== undefined) {
           // An idle edge landed while an utterance is still being recorded (a
           // queued turn's status flap). Playing now would record the reply into
@@ -1110,7 +1175,7 @@ window.__ModuleLoader__.load({
             return
           }
           note('音频路由', true, `HTTP 200 · rev ${rev}`)
-          if (rev === lastRev.current) {
+          if (!force && rev === lastRev.current) {
             note('播放', true, '没有新音频，直接回去听')
             return
           }
@@ -1144,6 +1209,10 @@ window.__ModuleLoader__.load({
           note('解码', true,
             `${buffer.duration.toFixed(2)} 秒 · ${buffer.sampleRate} Hz · ${buffer.numberOfChannels} 声道`)
           if (run !== generation.current) return
+
+          // A false barge resumes the reply from where it stopped; a normal
+          // playback starts at zero.
+          const startOffset = Math.max(0, Math.min(force ? offset : 0, Math.max(0, buffer.duration - 0.05)))
 
           const source = context.createBufferSource()
           source.buffer = buffer
@@ -1183,7 +1252,8 @@ window.__ModuleLoader__.load({
             // quiet-gap wait.
             void listen(settings.current.tailGuardMs)
           }
-          source.start()
+          const startedAt = context.currentTime
+          source.start(0, startOffset)
           // A source whose `ended` never fires (output device switched, context
           // interrupted) would otherwise leave `playback.current` set and every
           // later reply silently skipped.
@@ -1197,7 +1267,7 @@ window.__ModuleLoader__.load({
             try { source.stop() } catch { /* already ended */ }
             playback.current = undefined
             void listen(settings.current.tailGuardMs)
-          }, buffer.duration * 1000 + 2000)
+          }, Math.max(0, buffer.duration - startOffset) * 1000 + 2000)
           // Only claim the revision once the node really started: a failure
           // before this point leaves the reply retryable on the next turn.
           started = true
@@ -1215,37 +1285,49 @@ window.__ModuleLoader__.load({
             `${monitor.description ?? '已打开'} · 1 秒窗口里累计 ${settings.current.bargeActiveMs} 毫秒就停，门槛按回声底噪自适应`)
           const loud = []
           const levels = []
-          /** True while a pre-roll recorder started on the first loud frame. */
+          /** True while a pre-roll recorder started on the first audible frame. */
           let candidate = false
+          /** When the pre-roll signal last dropped, to cancel a cough. */
+          let preRollQuietSince = 0
           bargeTimer.current = setInterval(() => {
             if (capture.current !== monitor || playback.current !== source) return
+            if (bargeHoldUntil.current > Date.now()) return
+            const now = Date.now()
             const level = monitor.amplitude()
             if (level > monitor.peak) monitor.peak = level
             setLevel(level)
             levels.push(level)
             if (levels.length > ECHO_WINDOW) levels.shift()
-            // The quietest frame of the last second approximates the echo
-            // floor without letting speech raise it: speech has dips.
-            let threshold = settings.current.speechRms * 2.5
+            // The 30th percentile of the last 2 s approximates the noise floor
+            // and steady rain or a fan raises it, so they stop counting as speech.
+            // Start from the same floor the rest of the call uses: a fixed 0.03
+            // here made speech at the very beginning of a reply invisible.
+            const floorBase = Math.max(settings.current.bargeFloor, bargeFloorOverride.current)
+            let threshold = floorBase
             let floor
             if (levels.length >= 4) {
-              floor = Math.min(...levels)
-              threshold = Math.max(settings.current.bargeFloor, floor * 2)
+              floor = [...levels].sort((a, b) => a - b)[Math.floor(levels.length * 0.3)]
+              threshold = Math.max(floorBase, floor * 2.5)
             }
             loud.push(level > threshold ? 1 : 0)
             if (loud.length > Math.max(1, Math.round(settings.current.bargeWindowMs / TICK_MS))) loud.shift()
             let active = 0
             for (const flag of loud) active += flag
-            // Pre-roll: start recording on the first loud frame, so the
+            // Pre-roll starts below the confirmation threshold, so a softer
+            // lead-in word ("好的" before a louder "停吧") is not cut off.
+            const preRollThreshold = Math.max(0.008, floorBase * 0.6)
+            if (level > preRollThreshold) preRollQuietSince = 0
+            else if (preRollQuietSince === 0) preRollQuietSince = now
+            const preRollActive = preRollQuietSince === 0 || now - preRollQuietSince < 400
+            // Pre-roll: start recording on the first audible frame, so the
             // confirmation window becomes part of the utterance instead of
-            // being lost. If the activity stops before confirming, it was a
-            // cough: drop the recording and keep playing.
-            if (active > 0 && !candidate) {
+            // being lost. If it stays quiet, it was a cough: drop the recording.
+            if (preRollActive && !candidate) {
               try {
                 monitor.begin(true)
                 candidate = true
               } catch { candidate = false }
-            } else if (active === 0 && candidate) {
+            } else if (!preRollActive && candidate) {
               monitor.cancel()
               candidate = false
               // The flags that started this pre-roll must go too, otherwise
@@ -1254,6 +1336,10 @@ window.__ModuleLoader__.load({
               loud.length = 0
             }
             if (active * TICK_MS < settings.current.bargeActiveMs) return
+            // Remember where the reply stopped: if the recorder ends up empty
+            // (rain, music, another voice), the reply resumes from here.
+            const reached = startOffset + Math.max(0, context.currentTime - startedAt)
+            if (reached < buffer.duration - 0.05) resumeOffset.current = reached
             barged = true
             if (bargeTimer.current !== undefined) clearInterval(bargeTimer.current)
             bargeTimer.current = undefined
@@ -1325,6 +1411,7 @@ window.__ModuleLoader__.load({
       const pause = () => {
         if (!armed.current || paused.current) return
         paused.current = true
+        resumeOffset.current = undefined
         setIsPaused(true)
         if (timer.current !== undefined) clearInterval(timer.current)
         timer.current = undefined
@@ -1406,6 +1493,9 @@ window.__ModuleLoader__.load({
         dismissed.current = false
         paused.current = false
         pending.current = ''
+        resumeOffset.current = undefined
+        bargeFloorOverride.current = 0
+        bargeHoldUntil.current = 0
         setIsPaused(false)
         // A previous failure or turn may have left these set; a stale `busy`
         // would make the first listen() a silent no-op.

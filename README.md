@@ -18,7 +18,9 @@ going without the keyboard. A 暂停 button stops listening and releases the
 microphone without ending the call: the half sentence is transcribed into the
 input box as a draft, and 继续 re-arms the microphone so the rest joins it.
 While the reply plays, the same microphone keeps listening: speak over it and
-playback stops, and that interruption is recorded as the next utterance. A
+playback stops, and that interruption is recorded as the next utterance. Rain,
+music or another voice can still trigger one false barge; the reply then resumes
+from where it stopped, and short noise transcripts are ignored. A
 hidden diagnostic journal records every stage of the call — microphone,
 recorder, endpoint, transcription, audio route, decode, playback, barge-in and
 echo; set `SHOW_DEBUG_UI = true` in `client.js` to show its buttons. Failures
@@ -73,7 +75,7 @@ DeepSeek Harness 的语音模式：让智能体开口说话。
 /voice off    关闭并立刻打断当前朗读
 ```
 
-输入框会多出一个「通话」按钮：点一下、说话、停顿，转写会自动发送；一轮结束后自动重新开麦，不用碰键盘。「暂停」会停止听写并释放麦克风，但通话不挂断——已经说的半句会转写进输入框，点「继续」接着录后半句，下一次说完合成一句发送。回复播放期间同一路麦克风继续监听：你插话它就停，打断的那句话会成为下一句输入。诊断日志默认隐藏（`client.js` 里的 `SHOW_DEBUG_UI`），失败原因仍会显示在按钮旁，完整日志在控制台。
+输入框会多出一个「通话」按钮：点一下、说话、停顿，转写会自动发送；一轮结束后自动重新开麦，不用碰键盘。「暂停」会停止听写并释放麦克风，但通话不挂断——已经说的半句会转写进输入框，点「继续」接着录后半句，下一次说完合成一句发送。回复播放期间同一路麦克风继续监听：你插话它就停，打断的那句话会成为下一句输入。雨声、音乐或别人说话仍可能误触一次：朗读会从断点接着念，很短的噪声转写会被忽略。诊断日志默认隐藏（`client.js` 里的 `SHOW_DEBUG_UI`），失败原因仍会显示在按钮旁，完整日志在控制台。
 
 语音模式开启时，提示词会要求口语化、短句，并在每轮结尾调用 `speak` 朗读 1–3 句；再次调用会打断上一段。
 

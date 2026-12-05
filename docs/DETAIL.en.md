@@ -88,15 +88,22 @@ stops and your sentence is recorded …
   1500 ms counts as finished (room for thinking pauses).
 - One utterance is capped at 40 seconds; at the cap it is submitted and sent.
 - **Barge-in**: while the reply plays the same microphone is measured. Once
-  500 ms of a 1-second window is above the threshold, playback stops and the
-  same stream records your sentence — no second `getUserMedia`, no quiet-gap wait.
-- The threshold adapts: the quietest of the last ten frames is the echo floor,
-  threshold `max(0.005, floor × 2)`; for the first ~300 ms it uses a fixed 0.03.
-  A soft voice still interrupts; the page's own output (about 1% after echo
-  cancellation) does not trigger itself.
-- **Pre-roll**: recording starts on the first frame above the threshold, not at
-  confirmation. Real speech keeps that audio; a cough drops it and playback
-  continues, so the first word is not lost.
+  400–500 ms of a 1-second window is above the threshold (400 ms on this
+  machine, 500 ms by default), playback stops and the same stream records your
+  sentence — no second `getUserMedia`, no quiet-gap wait. The first frame uses
+  the same floor, so speech at the very beginning counts.
+- The threshold adapts: the 30th percentile of the last 2 seconds is the noise
+  floor, threshold `max(bargeFloor, floor × 2.5)`; steady rain or a fan raises
+  it instead of counting as speech. `bargeFloor` defaults to 0.005 and is 0.02
+  on this machine.
+- **Pre-roll**: recording starts at 60% of that threshold, so a softer lead-in
+  word ("好的" before a louder "停吧") is kept; confirmation still needs the full
+  threshold.
+- **False-trigger rollback**: if the transcript is empty, too short, a filler
+  repeat or another script ("The", "嗯嗯", "は看"), the reply resumes from the
+  point where it stopped instead of losing the rest; a 2-second hold and a
+  temporary floor bump (up to 2× `bargeFloor`) keep the same noise from cutting
+  it again. Real speech still interrupts after the hold.
 - After a reply, listening resumes after a 300 ms tail guard (it only affects
   detection, not recording) instead of a 1.1 s quiet wait.
 - `useSessionStatus` decides when the turn is over; without the hook a 20 s
@@ -170,12 +177,13 @@ late callbacks from an old turn cannot write a draft or grab the microphone.
 
 - One microphone for the whole call; recording, endpoint and barge listener
   share the stream.
-- Barge rule: quietest of the last 10 frames as echo floor, threshold
-  `max(0.005, floor × 2)`; 500 ms in a 1 s window stops playback and records on
-  the same stream.
+- Barge rule: 30th percentile of the last 2 s as the noise floor, threshold
+  `max(bargeFloor, floor × 2.5)`; 400 ms (500 ms default) in a 1 s window stops
+  playback and records on the same stream.
+- Pre-roll starts at 60% of the barge threshold, keeping a softer first word.
 - No 1.1 s quiet wait after a reply, only a 300 ms tail guard.
-- Empty transcription no longer ends the call; it says "didn't catch that" and
-  keeps listening.
+- Empty, filler, short or non-Chinese/English transcripts resume the reply from
+  where it stopped; a 2 s hold and a temporary floor bump follow.
 - A `keepalive` GET resets the host's page-playback flag on refresh/close.
 
 **Host bug fixed**: `/voice/call` had been registered as a `resource`, which only
@@ -192,11 +200,13 @@ AudioContext output as its reference.
 **Conclusion**: for "interrupt any time", playback must go through the page's
 AudioContext, not system synthesis.
 
-**Field test (2026-12-06)**: final 500 ms / 0.005. A 25.3 s reply was interrupted
-at second 10 by a normally-spoken "明白"; a cough in the same clip did not
-trigger. Earlier 600 ms was cough-safe but missed short words; 400 ms caught the
-word but also the cough; a spectral-flatness gate rejected normal speech and was
-removed.
+**Field test (2026-12-06)**: final 0.02 floor, 400 ms confirmation. A 25.3 s
+reply was interrupted at second 10 by a normally-spoken "明白"; a 15 s reply was
+interrupted at second 9 with the full "好的停吧" (the softer "好的" was kept).
+Earlier 600 ms was cough-safe but missed short words; 400 ms caught the word but
+also the cough; a spectral-flatness gate rejected normal speech and was removed.
+Rain could still trigger one false barge; the reply then resumes and a 2 s hold
+keeps it from stuttering.
 
 **Edges added**:
 
@@ -222,6 +232,6 @@ removed.
   character, and edits made in the input box while paused are overwritten by the
   joined result.
 - No true full duplex: barge-in stops playback on a threshold, it does not talk
-  and listen at once; confirmation can take up to 1 s, during which the reply
-  keeps playing over you. Pre-roll keeps the start of the recording.
+  and listen at once; confirmation can take up to 0.4–0.5 s, during which the
+  reply keeps playing over you. Pre-roll keeps the start of the recording.
 - Voices are changed by swapping models; there is no voice picker in the plugin.
