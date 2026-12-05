@@ -34,7 +34,7 @@ per sentence) and falls back to Windows System.Speech when Piper is unavailable.
 The input half is the official `voice-input` plugin (local SenseVoice); enable
 it under **Plugins** to get a full spoken exchange.
 
-See `docs/DETAIL.md` for behavior and limitations, and `INSTALL.md` for
+See `docs/DETAIL.en.md` for behavior and limitations, and `INSTALL.md` for
 installing this bundle together with the voice-input plugins it depends on.
 Endpoint, barge-in window and level thresholds are tuned in
 `~/.dsh/voice/settings.json` (see the Tuning section of `INSTALL.md`).
