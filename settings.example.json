@@ -1,0 +1,10 @@
+{
+  "silenceMs": 1500,
+  "maxMs": 40000,
+  "bargeWindowMs": 1000,
+  "bargeActiveMs": 500,
+  "tailGuardMs": 300,
+  "speechRms": 0.012,
+  "silenceRms": 0.005,
+  "bargeFloor": 0.005
+}

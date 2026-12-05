@@ -1,0 +1,92 @@
+# @local/dsh-voice
+
+Voice mode for DeepSeek Harness: the agent answers out loud.
+
+```
+/voice        turn spoken replies on
+/voice off    turn them off and stop the current utterance
+```
+
+The composer gains a 通话 button: press it, talk, pause, and the transcript is
+sent for you; capture re-arms once the turn settles, so the discussion keeps
+going without the keyboard. A 暂停 button stops listening and releases the
+microphone without ending the call: the half sentence is transcribed into the
+input box as a draft, and 继续 re-arms the microphone so the rest joins it.
+While the reply plays, the same microphone keeps listening: speak over it and
+playback stops, and that interruption is recorded as the next utterance. A
+hidden diagnostic journal records every stage of the call — microphone,
+recorder, endpoint, transcription, audio route, decode, playback, barge-in and
+echo; set `SHOW_DEBUG_UI = true` in `client.js` to show its buttons. Failures
+still name their stage next to the control.
+
+While the mode is on, a prompt section asks for short spoken-style replies and
+a `speak` call at the end of each turn. The `speak` tool reads one passage and
+interrupts whatever was playing before.
+
+Speech comes from a resident Piper worker (local neural TTS, offline, 46-129 ms
+per sentence) and falls back to Windows System.Speech when Piper is unavailable.
+
+The input half is the official `voice-input` plugin (local SenseVoice); enable
+it under **Plugins** to get a full spoken exchange.
+
+See `docs/DETAIL.md` for behavior and limitations, and `INSTALL.md` for
+installing this bundle together with the voice-input plugins it depends on.
+Endpoint, barge-in window and level thresholds are tuned in
+`~/.dsh/voice/settings.json` (see the Tuning section of `INSTALL.md`).
+
+## Requirements
+
+- Windows 10/11 (the host half uses SAPI5/PowerShell for the fallback voice).
+- DSH with the shipped **Voice input** plugins enabled; they provide local
+  SenseVoice transcription and the speech remote this bundle uses.
+- Optional: a Piper voice model at
+  `~/.dsh/voice/piper/zh_CN-huayan-medium.onnx` for the offline neural voice;
+  without it the Windows system voice is used.
+
+## Install
+
+**Plugins → Add plugin**, or
+
+```
+plugin_manager { action: "install_bundle", target: "<absolute path to this directory>" }
+```
+
+Plain ESM, no build step, no runtime dependency beyond Node built-ins.
+
+---
+
+# @local/dsh-voice（中文）
+
+DeepSeek Harness 的语音模式：让智能体开口说话。
+
+```
+/voice        开启语音模式
+/voice off    关闭并立刻打断当前朗读
+```
+
+输入框会多出一个「通话」按钮：点一下、说话、停顿，转写会自动发送；一轮结束后自动重新开麦，不用碰键盘。「暂停」会停止听写并释放麦克风，但通话不挂断——已经说的半句会转写进输入框，点「继续」接着录后半句，下一次说完合成一句发送。回复播放期间同一路麦克风继续监听：你插话它就停，打断的那句话会成为下一句输入。诊断日志默认隐藏（`client.js` 里的 `SHOW_DEBUG_UI`），失败原因仍会显示在按钮旁，完整日志在控制台。
+
+语音模式开启时，提示词会要求口语化、短句，并在每轮结尾调用 `speak` 朗读 1–3 句；再次调用会打断上一段。
+
+朗读优先用常驻的 Piper worker（本地神经 TTS，离线，每句 46–129 毫秒），不可用时回退到 Windows System.Speech。
+
+输入那一半是官方 `voice-input` 插件（本地 SenseVoice）；在 **Plugins** 里启用它才能完成整段语音对话。
+
+行为与限制见 `docs/DETAIL.md`，安装与分享说明见 `INSTALL.md`。判停时长、打断窗口和各项阈值在 `~/.dsh/voice/settings.json` 里调（见 `INSTALL.md` 的「调参」一节）。
+
+## 环境要求
+
+- Windows 10/11（宿主端用 SAPI5/PowerShell 做兜底音色）。
+- DSH，并启用官方 **语音输入** 系列插件；它们提供本地 SenseVoice 转写和本插件调用的语音服务。
+- 可选：Piper 模型 `~/.dsh/voice/piper/zh_CN-huayan-medium.onnx`；没有就用系统音色。
+
+## 安装
+
+**Plugins → Add plugin**，或
+
+```
+plugin_manager { action: "install_bundle", target: "<这个目录的绝对路径>" }
+```
+
+纯 ESM，无构建步骤，运行时只依赖 Node 内置模块。
+

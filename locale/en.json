@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Voice mode",
+    "description": "Let the agent talk back: replies stay short and spoken, and the key conclusion is read aloud with the system speech synthesiser.",
+    "detail": "docs/DETAIL.md"
+  }
+}

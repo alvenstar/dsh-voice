@@ -1,0 +1,57 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Example DSH plugin index",
+    "zh": "示例 DSH 插件索引"
+  },
+  "description": {
+    "en": "Replace the placeholders with your own package, repository and icon.",
+    "zh": "把占位内容换成你自己的包名、仓库和图标。"
+  },
+  "metadata": {
+    "categories": {},
+    "labels": {},
+    "sortKeys": {}
+  },
+  "plugins": [
+    {
+      "name": "dsh-voice",
+      "title": {
+        "en": "Voice conversation",
+        "zh": "语音对话"
+      },
+      "description": {
+        "en": "Hands-free spoken turns with barge-in, pause/resume and a local Windows voice.",
+        "zh": "免手操作的通话：可打断、可暂停，使用本机 Windows 音色。"
+      },
+      "icon": "https://example.com/dsh-voice/icon.svg",
+      "author": "Even",
+      "homepage": "https://example.com/dsh-voice",
+      "repository": {
+        "url": "https://github.com/example/dsh-voice"
+      },
+      "metadata": {
+        "keywords": [
+          "voice",
+          "tts",
+          "speech",
+          "windows"
+        ],
+        "labels": [],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "0.4.0",
+          "publishTimestamp": 1765000000,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.5 <0.3.0"
+          }
+        }
+      ]
+    }
+  ]
+}
