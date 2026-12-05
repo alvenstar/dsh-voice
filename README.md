@@ -1,6 +1,11 @@
-# @local/dsh-voice
+# dsh-voice
 
-Voice mode for DeepSeek Harness: the agent answers out loud.
+[![check](https://github.com/alvenstar/dsh-voice/actions/workflows/check.yml/badge.svg)](https://github.com/alvenstar/dsh-voice/actions/workflows/check.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/alvenstar/dsh-voice?display_name=tag)](https://github.com/alvenstar/dsh-voice/releases)
+
+Voice mode for DeepSeek Harness: the agent answers out loud. Windows only for now;
+the browser half is platform-neutral, the host half uses SAPI5/PowerShell.
 
 ```
 /voice        turn spoken replies on
@@ -55,7 +60,11 @@ Plain ESM, no build step, no runtime dependency beyond Node built-ins.
 
 ---
 
-# @local/dsh-voice（中文）
+# dsh-voice（中文）
+
+[![check](https://github.com/alvenstar/dsh-voice/actions/workflows/check.yml/badge.svg)](https://github.com/alvenstar/dsh-voice/actions/workflows/check.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/alvenstar/dsh-voice?display_name=tag)](https://github.com/alvenstar/dsh-voice/releases)
 
 DeepSeek Harness 的语音模式：让智能体开口说话。
 

@@ -4,6 +4,15 @@
   "private": true,
   "type": "module",
   "description": "Voice mode: hands-free spoken turns. Talk, pause, and the transcript is sent; replies come back as speech.",
+  "author": "Henrry (alvenstar)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alvenstar/dsh-voice.git"
+  },
+  "homepage": "https://github.com/alvenstar/dsh-voice#readme",
+  "bugs": {
+    "url": "https://github.com/alvenstar/dsh-voice/issues"
+  },
   "main": "index.js",
   "exports": {
     ".": "./index.js",
@@ -22,7 +31,8 @@
     "settings.example.json",
     "market-index.example.json",
     "icon.svg",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
   "license": "MIT",
   "keywords": [

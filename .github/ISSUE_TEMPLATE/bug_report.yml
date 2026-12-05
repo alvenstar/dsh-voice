@@ -1,0 +1,51 @@
+name: Bug report
+description: Something in the voice call does not work as documented.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please include the diagnostic journal. Set `SHOW_DEBUG_UI = true` in
+        `client.js`, reproduce, and paste the failing stages (microphone,
+        transcription, route, playback, barge-in).
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DSH version
+      placeholder: "0.2.2-rc.5"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "Windows 11 24H2"
+    validations:
+      required: true
+  - type: input
+    id: voice-input
+    attributes:
+      label: Speech-input plugins enabled?
+      placeholder: "speech-to-text, sensevoice, api-speech-to-text, ui-voice-input"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. /voice\n2. click 通话\n3. …"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected / actual
+    validations:
+      required: true
+  - type: textarea
+    id: journal
+    attributes:
+      label: Diagnostic journal or console lines
+      description: "Examples: 打断 … / 录音 … 峰值 … / HTTP …"
+      render: text
