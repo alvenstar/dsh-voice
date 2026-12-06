@@ -1,6 +1,6 @@
 # Changelog / 更新日志
 
-## Unreleased
+## 0.5.0 — 2026-12-06
 
 - Added a macOS port under `macos/` (`@local/dsh-voice-mac` 0.1.0): the browser
   half is shared, the host half uses `say`/`afplay`, downloaded Premium voices

@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-voice",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "description": "Voice mode: hands-free spoken turns. Talk, pause, and the transcript is sent; replies come back as speech.",
