@@ -227,7 +227,7 @@ keeps it from stuttering.
 
 ## Limitations
 
-- Windows only for now.
+- Windows only for now; see `../../macos/README.md` for the macOS port.
 - The pause seam is a separate transcription; joining it can duplicate or drop a
   character, and edits made in the input box while paused are overwritten by the
   joined result.

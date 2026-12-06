@@ -66,16 +66,12 @@ The diagnostic journal and echo probe are hidden (`SHOW_DEBUG_UI` in `client.js`
 | Long sentences cut | Raise `MAX_MS` (default 40 s) |
 | Double playback / 405 | DSH version mismatch or the host did not reload; restart DSH |
 
-## 6. macOS (untested)
+## 6. macOS
 
-This bundle is wired for Windows. It can be ported, but not by simply reading the docs:
-
-- `playWav` in `index.js` spawns PowerShell; on macOS it must play with `afplay <file>` or another player.
-- SAPI/System.Speech is unavailable; use Piper (`uv run --with piper-tts`) or another local CLI voice.
-- The browser half (call loop, barge-in, pause) is platform-neutral and should work unchanged.
-- Verify that the SenseVoice provider ships a working sherpa-onnx build for macOS before promising speech input.
-
-A capable agent with file access can make these changes, but the result is **not tested**; treat the list above as the porting checklist, not as an automatic adaptation.
+Use the macOS port in [`macos/`](macos/README.md). It keeps the same browser half
+and replaces the host half with the macOS system voice (`say`) and `afplay`; its
+own `INSTALL.md` covers voice downloads, microphone permission and tuning. The
+Windows bundle does not run on macOS.
 
 ## 7. Tuning (optional)
 
@@ -178,16 +174,11 @@ Out-of-range values are ignored and the default is used.
 | 长句被切 | `MAX_MS`（默认 40 秒）往上加 |
 | 宿主与页面双重朗读 / 405 | DSH 版本不匹配或宿主没重载，重启 DSH |
 
-## 六、macOS（未实测）
+## 六、macOS
 
-这个包是按 Windows 接线的。可以移植，但不是「读一下文档就自动适配」：
-
-- `index.js` 的 `playWav` 调用 PowerShell；macOS 上要改用 `afplay <file>` 或别的播放器。
-- 没有 SAPI/System.Speech；要用 Piper（`uv run --with piper-tts`）或其他本地命令行音色。
-- 浏览器那半（通话、打断、暂停）与平台无关，理论上不用改。
-- 语音输入要先确认 SenseVoice 的 sherpa-onnx 有可用的 macOS 构建。
-
-有文件权限、能力足够的智能体可以自己改，但结果**没有实测过**；上面是移植清单，不是自动适配保证。
+macOS 用 [`macos/`](macos/README.md) 里的移植版。浏览器那一半不变，宿主端换成
+macOS 系统音色（`say`）加 `afplay`；音色下载、麦克风权限和调参见它自己的
+`INSTALL.md`。根目录这个 Windows 包在 macOS 上不能直接用。
 
 ## 七、调参（可选）
 

@@ -4,8 +4,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/alvenstar/dsh-voice?display_name=tag)](https://github.com/alvenstar/dsh-voice/releases)
 
-Voice mode for DeepSeek Harness: the agent answers out loud. Windows only for now;
-the browser half is platform-neutral, the host half uses SAPI5/PowerShell.
+Voice mode for DeepSeek Harness: the agent answers out loud. The browser half is
+platform-neutral; the Windows host half uses SAPI5/PowerShell, and a macOS port
+lives in [`macos/`](macos/README.md) with a `say`/`afplay` host half.
 
 ```
 /voice        turn spoken replies on
@@ -41,9 +42,18 @@ installing this bundle together with the voice-input plugins it depends on.
 Endpoint, barge-in window and level thresholds are tuned in
 `~/.dsh/voice/settings.json` (see the Tuning section of `INSTALL.md`).
 
+## macOS
+
+A macOS port lives in [`macos/`](macos/README.md). It keeps the call loop,
+barge-in and pause behavior, replaces the host half with the macOS system voice
+(`say`) and `afplay`, prefers downloaded Premium voices, and re-asserts page
+playback ownership during a call so a plugin reload cannot make the host speak
+into an open microphone. Install it with the same **Plugins → Add plugin** flow,
+choosing the `macos/` directory.
+
 ## Requirements
 
-- Windows 10/11 (the host half uses SAPI5/PowerShell for the fallback voice).
+- Windows 10/11 for the root bundle; macOS 12+ for the port in `macos/`.
 - DSH with the shipped **Voice input** plugins enabled; they provide local
   SenseVoice transcription and the speech remote this bundle uses.
 - Optional: a Piper voice model at
@@ -85,9 +95,16 @@ DeepSeek Harness 的语音模式：让智能体开口说话。
 
 行为与限制见 `docs/DETAIL.md`，安装与分享说明见 `INSTALL.md`。判停时长、打断窗口和各项阈值在 `~/.dsh/voice/settings.json` 里调（见 `INSTALL.md` 的「调参」一节）。
 
+## macOS
+
+macOS 移植版在 [`macos/`](macos/README.md)。通话、打断、暂停这些行为不变；宿主端换成
+macOS 系统音色（`say`）加 `afplay`，优先用下载的 Premium 音色，并在通话期间持续重申
+页面播放权，避免插件重载后宿主在开麦时自己出声。安装方式同样是 **Plugins → Add
+plugin**，选 `macos/` 目录。
+
 ## 环境要求
 
-- Windows 10/11（宿主端用 SAPI5/PowerShell 做兜底音色）。
+- Windows 10/11 用根目录这个包；macOS 12+ 用 `macos/` 里的移植版。
 - DSH，并启用官方 **语音输入** 系列插件；它们提供本地 SenseVoice 转写和本插件调用的语音服务。
 - 可选：Piper 模型 `~/.dsh/voice/piper/zh_CN-huayan-medium.onnx`；没有就用系统音色。
 

@@ -17,3 +17,19 @@ jobs:
         run: |
           node --check index.js
           node --check client.js
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax check (macOS port)
+        working-directory: macos
+        run: |
+          node --check index.js
+          node --check client.js
+      - name: Host smoke tests (macOS port)
+        working-directory: macos
+        run: npm test

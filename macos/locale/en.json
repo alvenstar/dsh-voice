@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Voice mode for macOS",
+    "description": "The agent answers out loud on a Mac: replies stay short and spoken, and the last 1-3 sentences are read through the macOS system voice (Tingting for Chinese, the system default otherwise). Adds the speak tool and /voice; the call button left of the composer drives a hands-free loop with barge-in and pause, and needs the shipped voice input plugins enabled."
+  }
+}

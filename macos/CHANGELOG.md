@@ -1,0 +1,48 @@
+# Changelog / 更新日志
+
+## 0.1.0 — 2026-12-06
+
+macOS port of [dsh-voice 0.4.1](https://github.com/alvenstar/dsh-voice).
+
+- Host half rewritten: `say` renders each utterance to WAV through the macOS
+  system voice, `afplay` plays it when no voice call owns playback, and Piper
+  stays available as an optional resident worker and fallback.
+- Chinese passages prefer Tingting (then Li-mu / Yu-shu); other languages use
+  the system default voice. `DSH_VOICE_MAC_VOICE` pins a voice.
+- New engine switch `DSH_VOICE_MAC_ENGINE` (`auto` / `say` / `piper`).
+- The browser half keeps the original call loop, barge-in, pause/resume and
+  diagnostics; only the microphone permission hint is macOS-specific.
+- Bundle id is `@local/dsh-voice-mac`, the loader row is `voice-mode-mac`, and
+  the client slot entry is `voice-call-mac`, so it can coexist with the Windows
+  package in a profile.
+- Declared `dsh.bundle.platforms: ["darwin"]`; added a host smoke test
+  (`node test/host-smoke.mjs`) and a macOS CI job.
+- A default voice that renders Chinese as silence is detected from the WAV
+  duration and treated as a failure, so Piper or an actionable message replaces
+  a silent reply.
+- The call button label is 通话 again (the original docs and the mode used that
+  name); two turns in a row without speech show a persistent hint (the call
+  keeps working for dictation-only use).
+- Automatic voice choice prefers a downloaded Premium/Enhanced Chinese voice;
+  `~/.dsh/voice/settings.json` gained a `voice` field (read per utterance) and
+  a Premium voice in it beats the compact built-in ones.
+
+### 中文
+
+- 移植 [dsh-voice 0.4.1](https://github.com/alvenstar/dsh-voice) 到 macOS。
+- 宿主端重写：`say` 用系统音色把每句合成成 WAV，没有通话时用 `afplay` 播放；
+  Piper 保留为可选的常驻 worker 和兜底。
+- 中文优先婷婷（再 Li-mu / Yu-shu），其它语言用系统默认音色；
+  `DSH_VOICE_MAC_VOICE` 可以指定音色。
+- 新增引擎开关 `DSH_VOICE_MAC_ENGINE`（`auto` / `say` / `piper`）。
+- 浏览器端保留原版的通话、打断、暂停/继续和诊断，只把麦克风权限提示改成 macOS。
+- 包名 `@local/dsh-voice-mac`、加载行 `voice-mode-mac`、客户端插槽项
+  `voice-call-mac`，可以和 Windows 版在同一个 profile 里共存。
+- 声明 `dsh.bundle.platforms: ["darwin"]`；新增宿主端冒烟测试
+  （`node test/host-smoke.mjs`）和 macOS CI。
+- 系统默认音色把中文合成成静音时，按 WAV 时长识别并当作失败，改走 Piper 或给出
+  可操作的提示，不再「念」出一片安静。
+- 通话按钮恢复成文档一直使用的「通话」；连续两轮没有朗读会在按钮旁给出可见提示
+  （只想转写的通话照常继续）。
+- 自动选音色优先下载的 Premium/Enhanced 中文音色；`~/.dsh/voice/settings.json`
+  新增 `voice` 字段（每次朗读都读取），可固定音色。

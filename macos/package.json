@@ -1,0 +1,64 @@
+{
+  "name": "@local/dsh-voice-mac",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Voice mode for macOS: hands-free spoken turns. Talk, pause, and the transcript is sent; replies come back through the macOS system voice.",
+  "author": "macOS port of dsh-voice by Henrry (alvenstar)",
+  "homepage": "https://github.com/alvenstar/dsh-voice#readme",
+  "main": "index.js",
+  "scripts": {
+    "check": "node --check index.js && node --check client.js",
+    "test": "node test/host-smoke.mjs && DSH_VOICE_MAC_ENGINE=piper node test/host-smoke.mjs && node test/silent-voice.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "piper-worker.py",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "INSTALL.md",
+    "settings.example.json",
+    "market-index.example.json",
+    "icon.svg",
+    "README.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "CODE_OF_CONDUCT.md"
+  ],
+  "license": "MIT",
+  "keywords": [
+    "dsh-plugin",
+    "voice",
+    "tts",
+    "speech",
+    "macos",
+    "darwin"
+  ],
+  "engines": {
+    "dsh": ">=0.2.2-rc.5 <0.3.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml",
+      "platforms": [
+        "darwin"
+      ]
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

@@ -1,5 +1,18 @@
 # Changelog / 更新日志
 
+## Unreleased
+
+- Added a macOS port under `macos/` (`@local/dsh-voice-mac` 0.1.0): the browser
+  half is shared, the host half uses `say`/`afplay`, downloaded Premium voices
+  are preferred, and a call-ownership heartbeat prevents a host reload from
+  speaking into an open microphone. The Windows bundle is unchanged.
+
+### 中文
+
+- 新增 macOS 移植版，放在 `macos/`（`@local/dsh-voice-mac` 0.1.0）：浏览器端共用，
+  宿主端改用 `say`/`afplay`，优先下载的 Premium 音色，并加入通话播放权心跳，避免
+  插件重载后宿主在开麦时自己出声。Windows 插件本身未改。
+
 ## 0.4.1 — 2026-12-06
 
 - Barge-in is noise-resistant: the floor is the 30th percentile of the last 2 s
