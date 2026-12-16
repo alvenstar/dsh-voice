@@ -43,7 +43,7 @@ An index entry for it:
     "version": "0.1.0",
     "publishTimestamp": 1765000000,
     "source": { "type": "npm" },
-    "engines": { "dsh": ">=0.2.2-rc.5 <0.3.0" }
+    "engines": { "dsh": ">=0.2.2-rc.5 <0.4.0-0" }
   }]
 }
 ```
@@ -128,7 +128,7 @@ plugin_manager { action: "install_bundle", target: "dsh-voice-mac@0.1.0" }
     "version": "0.1.0",
     "publishTimestamp": 1765000000,
     "source": { "type": "npm" },
-    "engines": { "dsh": ">=0.2.2-rc.5 <0.3.0" }
+    "engines": { "dsh": ">=0.2.2-rc.5 <0.4.0-0" }
   }]
 }
 ```

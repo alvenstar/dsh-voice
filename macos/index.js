@@ -207,6 +207,24 @@ function wavSeconds(file) {
 }
 
 /**
+ * Whether a voice answers to a name.
+ *
+ * macOS lists some voices with a localized suffix ("Samantha (英语（美国）)",
+ * "Tingting (中文（中国大陆）)") while `say -v` and users still write the base
+ * name. Match the full name or the base before a trailing "(…)".
+ *
+ * @param {{ name: string }} voice - an installed voice.
+ * @param {string} wanted - the name from settings, env or the built-in list.
+ * @returns {boolean} whether this voice is the wanted one.
+ */
+function voiceMatches(voice, wanted) {
+  const target = wanted.toLowerCase()
+  const name = voice.name.toLowerCase()
+  if (name === target) return true
+  return name.replace(/\s*\([^()]*\)\s*$/, '').trim() === target
+}
+
+/**
  * Register the mode, its prompt section, the `speak` tool, and `/voice`.
  *
  * @param {object} ctx - the plugin's Cordis context.
@@ -487,7 +505,7 @@ export function apply(ctx) {
     const settings = readSettings()
     const wanted = VOICE_OVERRIDE !== '' ? VOICE_OVERRIDE : settings.voice
     if (wanted !== '') {
-      const match = voices.find(voice => voice.name.toLowerCase() === wanted.toLowerCase())
+      const match = voices.find(voice => voiceMatches(voice, wanted))
       if (match === undefined && !warnedUnknownVoice) {
         warnedUnknownVoice = true
         ctx.logger?.warn?.(
@@ -504,7 +522,7 @@ export function apply(ctx) {
       && /\((Premium|Enhanced)\)/i.test(voice.name))
     if (premium !== undefined) return premium.name
     for (const name of MANDARIN_VOICES) {
-      const match = voices.find(voice => voice.name.toLowerCase() === name.toLowerCase())
+      const match = voices.find(voice => voiceMatches(voice, name))
       if (match !== undefined) return match.name
     }
     return undefined
@@ -702,9 +720,11 @@ export function apply(ctx) {
     name: 'voice:protocol',
     order: 46,
     text: (context) => {
-      const agent = context.agent
-      if (agent === undefined) return ''
-      return isOn(agent.session) ? PROTOCOL : ''
+      // DSH 0.3 passes the Session on AssembleContext; 0.2.2 exposed it through
+      // context.agent. Accept both so one file serves either release.
+      const session = context.session ?? context.agent?.session
+      if (session === undefined) return ''
+      return isOn(session) ? PROTOCOL : ''
     },
   })
 

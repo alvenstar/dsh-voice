@@ -1,5 +1,28 @@
 # Changelog / 更新日志
 
+## 0.2.0 — 2026-12-17
+
+- DSH 0.3.0-rc.3 compatibility: the voice-mode prompt section now reads the
+  Session from `AssembleContext.session` (0.3's shape) and falls back to
+  `context.agent.session` (0.2.2's). Without this, `/voice` on 0.3 never
+  injected the spoken-reply protocol.
+- Voice-name matching accepts the localized display suffix macOS now adds
+  (`Samantha (英语（美国）)`, `Tingting (中文（中国大陆）)`) as well as the short
+  name.
+- `engines.dsh` widened to `>=0.2.2-rc.5 <0.4.0-0`; re-tested end to end on
+  DSH 0.3.0-rc.3: call, transcription, reply, read-aloud, barge-in and
+  pause/continue.
+
+### 中文
+
+- 兼容 DSH 0.3.0-rc.3：语音模式的提示段改为从 `AssembleContext.session` 读取
+  会话（0.3 的形状），并保留 `context.agent.session` 兜底（0.2.2 的形状）。不改
+  的话，0.3 上 `/voice` 不会注入口语回复协议。
+- 音色名匹配同时接受短名字和 macOS 现在的本地化显示名（`Samantha (英语（美国）)`、
+  `Tingting (中文（中国大陆）)`）。
+- `engines.dsh` 放宽到 `>=0.2.2-rc.5 <0.4.0-0`；在 DSH 0.3.0-rc.3 上完整重测了
+  通话、转写、回复、朗读、打断和暂停/继续。
+
 ## 0.1.0 — 2026-12-06
 
 macOS port of [dsh-voice 0.4.1](https://github.com/alvenstar/dsh-voice).

@@ -4,7 +4,9 @@
 
 For whoever receives this zip. The bundle is the **output half only** — it makes the agent speak, and adds the call loop and barge-in. Speech input, the recognition model, and the natural voices are **not included** and must be prepared on the target machine.
 
-Tested on: Windows 11, DSH **0.2.2-rc.5** (2026-12-06).
+Tested on: Windows 11, DSH **0.2.2-rc.5** (2026-12-06). 0.6.0 adds the shared
+DSH 0.3 prompt-context fix; it was verified through the macOS port on 0.3.0-rc.3,
+the Windows host half has not been re-run on 0.3.
 
 ## For an agent given this folder
 
@@ -94,8 +96,8 @@ Out-of-range values are ignored and the default is used.
 
 ## 8. Compatibility
 
-- Tested on DSH **0.2.2-rc.5** (Windows 11).
-- `package.json` declares `engines.dsh: ">=0.2.2-rc.5 <0.3.0"`; DSH's plugin manager reports or refuses versions outside it. A local `link:` install can bypass that check, so treat the range as the contract.
+- Tested on DSH **0.2.2-rc.5** (Windows 11); the shared prompt-context fix was verified through the macOS port on DSH 0.3.0-rc.3, the Windows host half was not re-run there.
+- `package.json` declares `engines.dsh: ">=0.2.2-rc.5 <0.4.0-0"`; DSH's plugin manager reports or refuses versions outside it. A local `link:` install can bypass that check, so treat the range as the contract.
 - The Host half uses `ctx.tools`, `ctx.systemPrompt`, `ctx.webServer` and `ctx.commands`; the client half uses the module loader, the `conversation.input.left` slot, `inputActions`, `useSessionStatus` and the `speech` remote. Slots and remotes are internal APIs; a DSH release may rename or change them.
 - After a DSH upgrade: test `/voice`, a call, barge-in and pause. If a slot or remote changed, update the plugin and widen the range only after that test.
 
@@ -112,7 +114,8 @@ Out-of-range values are ignored and the default is used.
 
 给拿到这个压缩包的人。插件本体只包含「输出这一半」——让 Agent 开口说话、支持通话和打断；**语音输入、语音识别模型、自然音色都不在包里**，需要对方在自己机器上准备好。
 
-测试环境：Windows 11、DSH **0.2.2-rc.5**（2026-12-06）。
+测试环境：Windows 11、DSH **0.2.2-rc.5**（2026-12-06）。0.6.0 补上了共用的 DSH 0.3
+提示段兼容修复，它通过 macOS 版在 0.3.0-rc.3 上验证；Windows 宿主端没有在 0.3 上重跑。
 
 ## 给智能体的安装清单
 
@@ -200,8 +203,8 @@ macOS 系统音色（`say`）加 `afplay`；音色下载、麦克风权限和调
 
 ## 八、版本兼容
 
-- 实测版本：DSH **0.2.2-rc.5**（Windows 11）。
-- `package.json` 声明 `engines.dsh: ">=0.2.2-rc.5 <0.3.0"`；版本不符时插件管理器会提示或拒绝。本地 `link:` 安装可能绕过检查，所以把这个范围当作约定。
+- 实测版本：DSH **0.2.2-rc.5**（Windows 11）；共用的提示段兼容修复通过 macOS 版在 DSH 0.3.0-rc.3 上验证，Windows 宿主端没有在 0.3 上重跑。
+- `package.json` 声明 `engines.dsh: ">=0.2.2-rc.5 <0.4.0-0"`；版本不符时插件管理器会提示或拒绝。本地 `link:` 安装可能绕过检查，所以把这个范围当作约定。
 - 宿主端用 `ctx.tools`、`ctx.systemPrompt`、`ctx.webServer`、`ctx.commands`；客户端用模块加载器、`conversation.input.left` 插槽、`inputActions`、`useSessionStatus` 和 `speech` remote。插槽和 remote 属于内部接口，DSH 版本升级可能改名或改协议。
 - DSH 升级后：先测 `/voice`、通话、打断、暂停；确认没问题再把版本范围放宽，并发布新版本。
 

@@ -54,25 +54,27 @@ interrupts whatever was playing before.
 ## Requirements
 
 - macOS 12 or newer (`say`, `afplay`).
-- DSH **0.2.2-rc.5** with the shipped **Voice input** plugins enabled; they
-  provide local SenseVoice transcription and the `speech` remote this bundle
-  uses. (Tested against 0.2.2-rc.5 on macOS 26.6.2, arm64.)
+- DSH **0.3.0-rc.3** (re-tested) with the shipped **Voice input** plugins
+  enabled; they provide local SenseVoice transcription and the `speech` remote
+  this bundle uses. The manifest range also covers DSH 0.2.2-rc.5 (tested for
+  0.1.0).
 - Optional: [uv](https://docs.astral.sh/uv/) plus a Piper model for the neural
   voice.
 
 ## Verification status
 
-Verified on this machine (macOS 26.6.2 arm64, DSH 0.2.2-rc.5): bundle install and
-activation; the `/voice/settings`, `/voice/playback` (GET and POST) and
-`/voice/utterance` routes; the `speak` tool through `say` (`say:Tingting` for
-Chinese, the system default for English); page-owned playback skipping `afplay`;
-and the client slot entry `voice-call-mac` registered in the live page. The
-silent-WAV guard is covered by `test/silent-voice.mjs`; `npm test` runs the host
-smoke tests and that guard.
+Re-verified on this machine after the DSH **0.3.0-rc.3** upgrade (macOS 26.6.2,
+arm64, 2026-12-17): the bundle is active, the `/voice` prompt section is
+injected, the `speak` tool works (`say:Lilian (Premium)`), the client slot entry
+`voice-call-mac` is registered, and a live hands-free call ran end to end —
+speak → transcribe → reply → read aloud, barge-in, and pause/continue. The
+earlier 0.2.2-rc.5 verification covered the HTTP routes, page-owned playback
+skipping `afplay`, and the client slot. The silent-WAV guard is covered by
+`test/silent-voice.mjs`; `npm test` runs the host smoke tests and that guard.
 
-Not exercised here: a real microphone call (barge-in with speech, pause/resume),
-the Piper engine (no `uv` or model installed), and the rendered page/plugin
-details (the authenticated page is not reachable from outside the app).
+Not exercised here: the Piper engine (no `uv` or model installed) and the
+plugin-detail page/screenshots (the authenticated page is not reachable from
+outside the app).
 
 ## Install
 
@@ -152,21 +154,22 @@ packs).
 ## 环境要求
 
 - macOS 12 或更新版本（`say`、`afplay`）。
-- DSH **0.2.2-rc.5**，并启用官方 **语音输入** 系列插件；它们提供本地 SenseVoice
-  转写和本插件调用的 `speech` remote。（已在 macOS 26.6.2 / arm64 上按
-  0.2.2-rc.5 验证。）
+- DSH **0.3.0-rc.3**（已重新验证），并启用官方 **语音输入** 系列插件；它们提供本地
+  SenseVoice 转写和本插件调用的 `speech` remote。清单里的版本范围也覆盖
+  0.2.2-rc.5（0.1.0 时验证过）。
 - 可选：[uv](https://docs.astral.sh/uv/) 和 Piper 模型，用于神经音色。
 
 ## 验证情况
 
-本机已验证（macOS 26.6.2 arm64、DSH 0.2.2-rc.5）：安装与启用；
-`/voice/settings`、`/voice/playback`（GET 和 POST）、`/voice/utterance` 三个路由；
-`speak` 工具经 `say` 朗读（中文 `say:Tingting`，英文用系统默认音色）；页面接管
-播放时不调用 `afplay`；客户端插槽项 `voice-call-mac` 已在实时页面注册。静音
-WAV 的保护由 `test/silent-voice.mjs` 覆盖；`npm test` 会跑宿主冒烟测试和这条保护。
+升级到 DSH **0.3.0-rc.3** 后已重新验证（macOS 26.6.2、arm64，2026-12-17）：插件
+已启用，`/voice` 提示段正常注入，`speak` 工具正常（`say:Lilian (Premium)`），客户端
+插槽项 `voice-call-mac` 已注册；并且实际跑通了一次完整的免手通话——说话、转写、
+回复、朗读，以及插话打断和暂停/继续。更早的 0.2.2-rc.5 验证覆盖了 HTTP 路由、页面
+接管播放时不调用 `afplay` 和客户端插槽。静音 WAV 的保护由 `test/silent-voice.mjs`
+覆盖；`npm test` 会跑宿主冒烟测试和这条保护。
 
-本机未验证：真实麦克风通话（用说话触发打断、暂停/继续）、Piper 引擎（没装 `uv`
-和模型），以及渲染后的页面和插件详情（认证页面无法从应用外部打开）。
+本机未验证：Piper 引擎（没装 `uv` 和模型），以及插件详情页和截图（认证页面无法
+从应用外部打开）。
 
 ## 安装
 

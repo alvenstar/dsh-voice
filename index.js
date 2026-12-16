@@ -571,9 +571,11 @@ export function apply(ctx) {
     name: 'voice:protocol',
     order: 46,
     text: (context) => {
-      const agent = context.agent
-      if (agent === undefined) return ''
-      return isOn(agent.session) ? PROTOCOL : ''
+      // DSH 0.3 passes the Session on AssembleContext; 0.2.2 exposed it through
+      // context.agent. Accept both so one file serves either release.
+      const session = context.session ?? context.agent?.session
+      if (session === undefined) return ''
+      return isOn(session) ? PROTOCOL : ''
     },
   })
 

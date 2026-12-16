@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-voice-mac",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Voice mode for macOS: hands-free spoken turns. Talk, pause, and the transcript is sent; replies come back through the macOS system voice.",
@@ -44,7 +44,7 @@
     "darwin"
   ],
   "engines": {
-    "dsh": ">=0.2.2-rc.5 <0.3.0"
+    "dsh": ">=0.2.2-rc.5 <0.4.0-0"
   },
   "dsh": {
     "bundle": {

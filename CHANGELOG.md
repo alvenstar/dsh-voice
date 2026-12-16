@@ -1,5 +1,22 @@
 # Changelog / 更新日志
 
+## 0.6.0 — 2026-12-17
+
+- DSH 0.3.0-rc.3 compatibility: the voice-mode prompt section reads the Session
+  from `AssembleContext.session` and falls back to `context.agent.session` for
+  0.2.2. `engines.dsh` is widened to `>=0.2.2-rc.5 <0.4.0-0`.
+- The macOS port was re-tested end to end on DSH 0.3.0-rc.3 (call, barge-in,
+  pause/continue). The Windows host half shares the prompt-section fix and the
+  same manifest range, but was not re-run on 0.3 in this update.
+
+### 中文
+
+- 兼容 DSH 0.3.0-rc.3：语音模式提示段改为从 `AssembleContext.session` 取会话，
+  并保留 0.2.2 的 `context.agent.session` 兜底；`engines.dsh` 放宽到
+  `>=0.2.2-rc.5 <0.4.0-0`。
+- macOS 版在 DSH 0.3.0-rc.3 上完整重测了通话、打断和暂停/继续。Windows 宿主端
+  共用同一处提示段修复和版本范围，但这次没有在 0.3 上重跑 Windows 端。
+
 ## 0.5.0 — 2026-12-06
 
 - Added a macOS port under `macos/` (`@local/dsh-voice-mac` 0.1.0): the browser

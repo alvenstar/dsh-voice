@@ -103,8 +103,10 @@ const offSession = {
   seq: 1,
   ownEvents: () => [{ type: 'command/run', data: { name: 'voice', args: 'off' } }],
 }
+assert.match(promptSection.text({ session: onSession }), /语音模式/)
+assert.equal(promptSection.text({ session: offSession }), '')
+// DSH 0.2.2 passed the Session through context.agent; 0.3 passes context.session.
 assert.match(promptSection.text({ agent: { session: onSession } }), /语音模式/)
-assert.equal(promptSection.text({ agent: { session: offSession } }), '')
 assert.equal(promptSection.text({}), '')
 
 // Mark a live call active so speak renders and publishes without playing.
@@ -141,8 +143,11 @@ if (!process.env.DSH_VOICE_MAC_ENGINE && process.env.DSH_VOICE_MAC_VOICE === und
     && /\(Premium\)/i.test(line) && !/Eddy|Flo|Grandma|Grandpa/.test(line))
   if (premium !== undefined) {
     assert.equal(result.engine, `say:${premium.split(/\s{2,}/)[0].trim()}`)
-  } else if (listed.includes('Tingting')) {
-    assert.equal(result.engine, 'say:Tingting')
+  } else {
+    const tingting = listed.split('\n').find(line => /^Tingting\s/.test(line) && /zh_CN/.test(line))
+    if (tingting !== undefined) {
+      assert.equal(result.engine, `say:${tingting.split(/\s{2,}/)[0].trim()}`)
+    }
   }
 }
 

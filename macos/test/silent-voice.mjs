@@ -91,7 +91,7 @@ for (const text of ['好的', '明白了', '这是一句正常的中文。']) {
 // Non-Chinese text through the same voice still works.
 const english = await speak.execute({ text: 'Hello there.' })
 assert.equal(english.ok, true, 'English is not blocked by the silence guard')
-assert.equal(english.engine, 'say:Samantha')
+assert.match(english.engine, /^say:Samantha/)
 
 for (const dispose of disposers.reverse()) dispose()
 

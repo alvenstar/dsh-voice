@@ -7,11 +7,11 @@ makes the agent speak, and adds the call loop and barge-in. Speech input, the
 recognition model, and the voices are **not included** and must be prepared on
 the target machine.
 
-Verified on: macOS 26.6.2 (arm64), DSH **0.2.2-rc.5** (2026-12-06), with the
+Re-verified on: macOS 26.6.2 (arm64), DSH **0.3.0-rc.3** (2026-12-17), with the
 shipped voice input plugins enabled. Scope: installation and activation, the
-host routes, `/voice` and `speak` through `say`, and the client slot
-registration. A real microphone call (barge-in, pause/resume), the Piper engine,
-and the rendered page were not exercised; see the README's verification status.
+`/voice` prompt section, the `speak` tool through `say`, the client slot, and a
+live call (barge-in and pause/continue). The Piper engine was not exercised; see
+the README's verification status. DSH 0.2.2-rc.5 was verified for 0.1.0.
 
 ## For an agent given this folder
 
@@ -133,8 +133,8 @@ Out-of-range values are ignored and the default is used.
 
 ## 8. Compatibility
 
-- Tested on DSH **0.2.2-rc.5** (macOS 26.6.2, arm64).
-- `package.json` declares `engines.dsh: ">=0.2.2-rc.5 <0.3.0"` and
+- Re-tested on DSH **0.3.0-rc.3** (macOS 26.6.2, arm64); 0.2.2-rc.5 was tested for 0.1.0.
+- `package.json` declares `engines.dsh: ">=0.2.2-rc.5 <0.4.0-0"` and
   `dsh.bundle.platforms: ["darwin"]`; DSH's plugin manager reports or refuses
   versions outside them. A local `link:` install can bypass the platform check,
   so treat the declaration as the contract.
@@ -164,8 +164,9 @@ Out-of-range values are ignored and the default is used.
 通话和打断；**语音输入、语音识别模型、音色都不在包里**，需要对方在自己机器上
 准备好。
 
-测试环境：macOS 26.6.2（arm64）、DSH **0.2.2-rc.5**（2026-12-06），官方语音
-输入插件已启用。
+重新验证环境：macOS 26.6.2（arm64）、DSH **0.3.0-rc.3**（2026-12-17），官方语音
+输入插件已启用；覆盖安装启用、`/voice` 提示段、`speak` 工具、客户端插槽，以及真实
+通话中的打断和暂停/继续。Piper 引擎未验证。0.2.2-rc.5 是在 0.1.0 时验证的。
 
 ## 给智能体的安装清单
 
@@ -285,8 +286,8 @@ node test/host-smoke.mjs
 
 ## 八、版本兼容
 
-- 实测版本：DSH **0.2.2-rc.5**（macOS 26.6.2、arm64）。
-- `package.json` 声明 `engines.dsh: ">=0.2.2-rc.5 <0.3.0"` 和
+- 重新实测版本：DSH **0.3.0-rc.3**（macOS 26.6.2、arm64）；0.2.2-rc.5 是 0.1.0 时实测的。
+- `package.json` 声明 `engines.dsh: ">=0.2.2-rc.5 <0.4.0-0"` 和
   `dsh.bundle.platforms: ["darwin"]`；版本不符时插件管理器会提示或拒绝。本地
   `link:` 安装可能绕过检查，所以把这些声明当作约定。
 - 宿主端用 `ctx.tools`、`ctx.systemPrompt`、`ctx.webServer`、`ctx.commands`；
