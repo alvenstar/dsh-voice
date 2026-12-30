@@ -13,8 +13,10 @@ shipped voice input plugins enabled. Scope: installation and activation, the
 live call (barge-in and pause/continue). The Piper engine was not exercised; see
 the README's verification status. DSH 0.2.2-rc.5 was verified for 0.1.0.
 DSH 0.4 support (0.2.1) changes the manifest range to `^0.4.0-rc.1` and the
-client to the `remote:speech` service key; it was checked against the
-0.4.0-rc.1 and 0.4.0-rc.2 packages but not re-run on macOS hardware in this update.
+client to the `remote:speech` service key. Re-run on macOS 26.6.2 with DSH
+0.4.0-rc.2 on 2026-12-30: the bundle loads, the `/voice` prompt section is
+injected, `speak` works and the client slot registers. The last live call
+(barge-in, pause/continue) was on DSH 0.3.0-rc.3.
 
 ## For an agent given this folder
 
@@ -139,7 +141,7 @@ Out-of-range values are ignored and the default is used.
 
 ## 8. Compatibility
 
-- Last re-tested on DSH **0.3.0-rc.3** (macOS 26.6.2, arm64); 0.2.2-rc.5 was tested for 0.1.0. 0.2.1 targets DSH **0.4.0-rc.1** (checked against 0.4.0-rc.2) but was not re-run on macOS hardware in this update.
+- Re-tested on DSH **0.4.0-rc.2** (macOS 26.6.2, arm64, 2026-12-30): bundle activation, the `/voice` prompt section, `speak` and the client slot. The last live call (barge-in, pause/continue) was on 0.3.0-rc.3; 0.2.2-rc.5 was tested for 0.1.0.
 - `package.json` declares `engines.dsh: "^0.4.0-rc.1"` and
   `dsh.bundle.platforms: ["darwin"]`; DSH's plugin manager reports or refuses
   versions outside them. A local `link:` install can bypass the platform check,
@@ -176,8 +178,9 @@ Out-of-range values are ignored and the default is used.
 重新验证环境：macOS 26.6.2（arm64）、DSH **0.3.0-rc.3**（2026-12-17），官方语音
 输入插件已启用；覆盖安装启用、`/voice` 提示段、`speak` 工具、客户端插槽，以及真实
 通话中的打断和暂停/继续。Piper 引擎未验证。0.2.2-rc.5 是在 0.1.0 时验证的。
-0.2.1 的 DSH 0.4 支持只做了接口核对（0.4.0-rc.1 与 0.4.0-rc.2 安装包），本次没有在
-macOS 实机上重跑；改动是把清单范围改为 `^0.4.0-rc.1`、客户端改用 `remote:speech` 服务键。
+0.2.1 把清单范围改为 `^0.4.0-rc.1`、客户端改用 `remote:speech` 服务键。2026-12-30 在
+macOS 26.6.2、DSH 0.4.0-rc.2 上重新实测：插件加载成功、`/voice` 提示段注入、`speak`
+正常、客户端插槽注册成功。上一次完整的真实通话（打断、暂停/继续）是在 0.3.0-rc.3 上。
 
 ## 给智能体的安装清单
 
@@ -299,7 +302,7 @@ node test/host-smoke.mjs
 
 ## 八、版本兼容
 
-- 上一次重新实测版本：DSH **0.3.0-rc.3**（macOS 26.6.2、arm64）；0.2.2-rc.5 是 0.1.0 时实测的。0.2.1 面向 DSH **0.4.0-rc.1**（已对照 0.4.0-rc.2 核对），本次没有在 macOS 实机上重跑。
+- 重新实测版本：DSH **0.4.0-rc.2**（macOS 26.6.2、arm64，2026-12-30）：插件加载、`/voice` 提示段、`speak` 和客户端插槽；上一次完整的真实通话（打断、暂停/继续）是在 0.3.0-rc.3 上，0.2.2-rc.5 是 0.1.0 时实测的。
 - `package.json` 声明 `engines.dsh: "^0.4.0-rc.1"` 和
   `dsh.bundle.platforms: ["darwin"]`；版本不符时插件管理器会提示或拒绝。本地
   `link:` 安装可能绕过检查，所以把这些声明当作约定。

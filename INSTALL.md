@@ -8,7 +8,9 @@ Targets DSH **0.4.0-rc.1** and was also checked against **0.4.0-rc.2** (2026-12-
 plugin loaded and the resident voice reply was verified on Windows 11 with
 0.4.0-rc.1; the previous full hardware test of the call loop was on 0.2.2-rc.5
 (2026-12-06). 0.6.0 added the shared DSH 0.3 prompt-context fix (verified through
-the macOS port on 0.3.0-rc.3).
+the macOS port on 0.3.0-rc.3). 0.6.1 adds DSH 0.4 support; the macOS port was re-run on
+macOS 26.6.2 with DSH 0.4.0-rc.2: bundle loads, `/voice` prompt section, `speak` and the
+client slot work (the live call was last tested on 0.3.0-rc.3).
 
 ## For an agent given this folder
 
@@ -101,7 +103,7 @@ Out-of-range values are ignored and the default is used.
 
 ## 8. Compatibility
 
-- Targets DSH **0.4.0-rc.1** (also checked against 0.4.0-rc.2; Windows 11). The plugin loaded and the resident voice reply was verified on 0.4.0-rc.1; the last full hardware test of the call loop was on 0.2.2-rc.5. The shared prompt-context fix was verified through the macOS port on DSH 0.3.0-rc.3; the Windows host half was not re-run there.
+- Targets DSH **0.4.0-rc.1** (also checked against 0.4.0-rc.2; Windows 11). The plugin loaded and the resident voice reply was verified on 0.4.0-rc.1; the last full hardware test of the call loop was on 0.2.2-rc.5. The shared prompt-context fix was verified through the macOS port on DSH 0.3.0-rc.3; the Windows host half was not re-run there. The macOS port was re-run on macOS 26.6.2 with DSH 0.4.0-rc.2: bundle loads, `/voice` prompt section, `speak` and the client slot work (the live call was last tested on 0.3.0-rc.3).
 - `package.json` declares `engines.dsh: "^0.4.0-rc.1"` (accepts 0.4.0 prereleases from rc.1 and 0.4.x releases, below 0.5.0); DSH's plugin manager reports or refuses versions outside it. A local `link:` install can bypass that check, so treat the range as the contract.
 - The Host half uses `ctx.tools`, `ctx.systemPrompt`, `ctx.webServer` and `ctx.commands`; the client half uses the module loader, the `conversation.input.left` slot, `inputActions`, `useSessionStatus` and the `speech` remote (`ctx.get('remote:speech')`; DSH 0.4 service keys use `:`). Slots and remotes are internal APIs; a DSH release may rename or change them.
 - After a DSH upgrade: test `/voice`, a call, barge-in and pause. If a slot or remote changed, update the plugin and widen the range only after that test.
@@ -122,6 +124,8 @@ Out-of-range values are ignored and the default is used.
 目标版本：DSH **0.4.0-rc.1**，并已对照 **0.4.0-rc.2** 核对（2026-12-30）。插件已在 Windows 11
 与 0.4.0-rc.1 上加载并验证常驻语音朗读；通话循环上一次完整实机测试在 0.2.2-rc.5（2026-12-06）。
 0.6.0 补上了共用的 DSH 0.3 提示段兼容修复（通过 macOS 版在 0.3.0-rc.3 上验证）。
+0.6.1 加入 DSH 0.4 支持；macOS 版已在 macOS 26.6.2、DSH 0.4.0-rc.2 上重新实测：插件加载、
+`/voice` 提示段、`speak` 和客户端插槽正常（上一次真实通话测试在 0.3.0-rc.3）。
 
 ## 给智能体的安装清单
 
@@ -212,7 +216,7 @@ macOS 系统音色（`say`）加 `afplay`；音色下载、麦克风权限和调
 
 ## 八、版本兼容
 
-- 目标版本：DSH **0.4.0-rc.1**（也已对照 0.4.0-rc.2 核对；Windows 11）。插件已在 0.4.0-rc.1 上加载并验证常驻语音朗读；通话循环上一次完整实机测试在 0.2.2-rc.5。共用的提示段兼容修复通过 macOS 版在 DSH 0.3.0-rc.3 上验证，Windows 宿主端没有在 0.3 上重跑。
+- 目标版本：DSH **0.4.0-rc.1**（也已对照 0.4.0-rc.2 核对；Windows 11）。插件已在 0.4.0-rc.1 上加载并验证常驻语音朗读；通话循环上一次完整实机测试在 0.2.2-rc.5。共用的提示段兼容修复通过 macOS 版在 DSH 0.3.0-rc.3 上验证，Windows 宿主端没有在 0.3 上重跑。macOS 版已在 macOS 26.6.2、DSH 0.4.0-rc.2 上重新实测：插件加载、`/voice` 提示段、`speak` 和客户端插槽正常（上一次真实通话测试在 0.3.0-rc.3）。
 - `package.json` 声明 `engines.dsh: "^0.4.0-rc.1"`（接受 rc.1 起的 0.4.0 预发布和 0.4.x 正式版，低于 0.5.0）；版本不符时插件管理器会提示或拒绝。本地 `link:` 安装可能绕过检查，所以把这个范围当作约定。
 - 宿主端用 `ctx.tools`、`ctx.systemPrompt`、`ctx.webServer`、`ctx.commands`；客户端用模块加载器、`conversation.input.left` 插槽、`inputActions`、`useSessionStatus` 和 `speech` remote（`ctx.get('remote:speech')`，DSH 0.4 的关联服务键用冒号）。插槽和 remote 属于内部接口，DSH 版本升级可能改名或改协议。
 - DSH 升级后：先测 `/voice`、通话、打断、暂停；确认没问题再发布新版本。

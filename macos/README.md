@@ -76,9 +76,10 @@ skipping `afplay`, and the client slot. The silent-WAV guard is covered by
 `test/silent-voice.mjs`; `npm test` runs the host smoke tests and that guard.
 
 0.2.1 adds DSH 0.4 support: the manifest range becomes `^0.4.0-rc.1` and the
-client resolves the speech remote with the `remote:speech` service key. That
-change was checked against the 0.4.0-rc.1 and 0.4.0-rc.2 packages, but this
-update was not re-run on macOS hardware.
+client resolves the speech remote with the `remote:speech` service key. It was
+re-run on macOS 26.6.2 with DSH 0.4.0-rc.2 on 2026-12-30: the bundle loads, the
+`/voice` prompt section is injected, `speak` works and the client slot
+registers. The last live call (barge-in, pause/continue) was on 0.3.0-rc.3.
 
 Not exercised here: the Piper engine (no `uv` or model installed) and the
 plugin-detail page/screenshots (the authenticated page is not reachable from
@@ -178,7 +179,9 @@ packs).
 覆盖；`npm test` 会跑宿主冒烟测试和这条保护。
 
 0.2.1 增加 DSH 0.4 支持：清单范围改为 `^0.4.0-rc.1`，客户端改用 `remote:speech` 服务键取
-语音服务。这次改动对照了 0.4.0-rc.1 和 0.4.0-rc.2 的安装包，但没有在 macOS 实机上重跑。
+语音服务。2026-12-30 在 macOS 26.6.2、DSH 0.4.0-rc.2 上重新实测：插件加载成功、
+`/voice` 提示段注入、`speak` 正常、客户端插槽注册成功。上一次完整的真实通话（打断、
+暂停/继续）是在 0.3.0-rc.3 上测的。
 
 本机未验证：Piper 引擎（没装 `uv` 和模型），以及插件详情页和截图（认证页面无法
 从应用外部打开）。
