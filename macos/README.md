@@ -54,10 +54,13 @@ interrupts whatever was playing before.
 ## Requirements
 
 - macOS 12 or newer (`say`, `afplay`).
-- DSH **0.3.0-rc.3** (re-tested) with the shipped **Voice input** plugins
-  enabled; they provide local SenseVoice transcription and the `speech` remote
-  this bundle uses. The manifest range also covers DSH 0.2.2-rc.5 (tested for
-  0.1.0).
+- DSH **0.4.0-rc.1** or newer in the 0.4 line (checked against 0.4.0-rc.2; last
+  re-tested on macOS at 0.3.0-rc.3) with the shipped **Voice input** plugins
+  enabled; they provide transcription (local SenseVoice or DeepSeek cloud, per
+  the selected provider) and the `speech` remote this bundle uses. In DSH 0.4
+  the recogniser defaults to automatic cloud recognition when an account or API
+  key is available; choose SenseVoice in the bundle details to keep recordings
+  local.
 - Optional: [uv](https://docs.astral.sh/uv/) plus a Piper model for the neural
   voice.
 
@@ -71,6 +74,11 @@ speak → transcribe → reply → read aloud, barge-in, and pause/continue. The
 earlier 0.2.2-rc.5 verification covered the HTTP routes, page-owned playback
 skipping `afplay`, and the client slot. The silent-WAV guard is covered by
 `test/silent-voice.mjs`; `npm test` runs the host smoke tests and that guard.
+
+0.2.1 adds DSH 0.4 support: the manifest range becomes `^0.4.0-rc.1` and the
+client resolves the speech remote with the `remote:speech` service key. That
+change was checked against the 0.4.0-rc.1 and 0.4.0-rc.2 packages, but this
+update was not re-run on macOS hardware.
 
 Not exercised here: the Piper engine (no `uv` or model installed) and the
 plugin-detail page/screenshots (the authenticated page is not reachable from
@@ -154,9 +162,10 @@ packs).
 ## 环境要求
 
 - macOS 12 或更新版本（`say`、`afplay`）。
-- DSH **0.3.0-rc.3**（已重新验证），并启用官方 **语音输入** 系列插件；它们提供本地
-  SenseVoice 转写和本插件调用的 `speech` remote。清单里的版本范围也覆盖
-  0.2.2-rc.5（0.1.0 时验证过）。
+- DSH **0.4.0-rc.1** 起的 0.4 线（已对照 0.4.0-rc.2 核对；上一次在 macOS 上重新验证是
+  0.3.0-rc.3），并启用官方 **语音输入** 系列插件；它们提供转写（本地 SenseVoice 或
+  DeepSeek 云端，取决于所选识别服务）和本插件调用的 `speech` remote。DSH 0.4 默认在有
+  DeepSeek 账号或 API Key 时走云端识别；想让录音留在本机，在插件详情里选本地 SenseVoice。
 - 可选：[uv](https://docs.astral.sh/uv/) 和 Piper 模型，用于神经音色。
 
 ## 验证情况
@@ -167,6 +176,9 @@ packs).
 回复、朗读，以及插话打断和暂停/继续。更早的 0.2.2-rc.5 验证覆盖了 HTTP 路由、页面
 接管播放时不调用 `afplay` 和客户端插槽。静音 WAV 的保护由 `test/silent-voice.mjs`
 覆盖；`npm test` 会跑宿主冒烟测试和这条保护。
+
+0.2.1 增加 DSH 0.4 支持：清单范围改为 `^0.4.0-rc.1`，客户端改用 `remote:speech` 服务键取
+语音服务。这次改动对照了 0.4.0-rc.1 和 0.4.0-rc.2 的安装包，但没有在 macOS 实机上重跑。
 
 本机未验证：Piper 引擎（没装 `uv` 和模型），以及插件详情页和截图（认证页面无法
 从应用外部打开）。

@@ -21,7 +21,7 @@ npm publish --access public
 Users can install it directly, without an index:
 
 ```
-plugin_manager { action: "install_bundle", target: "dsh-voice@0.4.0" }
+plugin_manager { action: "install_bundle", target: "dsh-voice@0.6.1" }
 ```
 
 An index entry for it:
@@ -31,10 +31,10 @@ An index entry for it:
   "name": "dsh-voice",
   "title": { "en": "Voice conversation", "zh": "语音对话" },
   "versions": [{
-    "version": "0.4.0",
+    "version": "0.6.1",
     "publishTimestamp": 1765000000,
     "source": { "type": "npm" },
-    "engines": { "dsh": ">=0.2.2-rc.5 <0.4.0-0" }
+    "engines": { "dsh": "^0.4.0-rc.1" }
   }]
 }
 ```
@@ -95,7 +95,7 @@ npm publish --access public
 用户可以不配索引，直接装：
 
 ```
-plugin_manager { action: "install_bundle", target: "dsh-voice@0.4.0" }
+plugin_manager { action: "install_bundle", target: "dsh-voice@0.6.1" }
 ```
 
 索引条目：
@@ -105,10 +105,10 @@ plugin_manager { action: "install_bundle", target: "dsh-voice@0.4.0" }
   "name": "dsh-voice",
   "title": { "en": "Voice conversation", "zh": "语音对话" },
   "versions": [{
-    "version": "0.4.0",
+    "version": "0.6.1",
     "publishTimestamp": 1765000000,
     "source": { "type": "npm" },
-    "engines": { "dsh": ">=0.2.2-rc.5 <0.4.0-0" }
+    "engines": { "dsh": "^0.4.0-rc.1" }
   }]
 }
 ```

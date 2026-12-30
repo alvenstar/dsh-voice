@@ -4,8 +4,9 @@
 
 ## 它补的是哪一半
 
-DSH 已经有**输入**这一半：官方的 `voice-input` 插件录音、本地 SenseVoice 转写、
-把文字填进输入框。缺的是**输出**这一半——智能体把话念出来。
+DSH 已经有**输入**这一半：官方的 `voice-input` 插件录音、转写（DSH 0.4 默认“自动”：
+有 DeepSeek 账号或 API Key 时走云端，否则走本地 SenseVoice）、把文字填进输入框。
+缺的是**输出**这一半——智能体把话念出来。
 
 这个插件补输出：
 
@@ -103,7 +104,7 @@ DSH 已经有**输入**这一半：官方的 `voice-input` 插件录音、本地
 | 麦克风 | 权限被拒（NotAllowedError）、设备被占用（NotReadableError）、页面不是安全上下文 |
 | 录音 | 录音器状态异常 |
 | 判停 | 峰值一直低于 `speechRms` 就是麦克风太小声或没开麦 |
-| 转写 | Voice input 插件没启用、模型没准备 |
+| 转写 | Voice input 插件没启用、模型没准备，或云端识别没有可用凭据 |
 | 音频路由 | `GET /voice/utterance` 404（这一轮没有朗读）或空 WAV |
 | 解码 | WAV 损坏或采样格式不支持 |
 | 播放 | AudioContext 被挂起（没解锁音频） |

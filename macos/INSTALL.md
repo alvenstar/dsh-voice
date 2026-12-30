@@ -12,6 +12,9 @@ shipped voice input plugins enabled. Scope: installation and activation, the
 `/voice` prompt section, the `speak` tool through `say`, the client slot, and a
 live call (barge-in and pause/continue). The Piper engine was not exercised; see
 the README's verification status. DSH 0.2.2-rc.5 was verified for 0.1.0.
+DSH 0.4 support (0.2.1) changes the manifest range to `^0.4.0-rc.1` and the
+client to the `remote:speech` service key; it was checked against the
+0.4.0-rc.1 and 0.4.0-rc.2 packages but not re-run on macOS hardware in this update.
 
 ## For an agent given this folder
 
@@ -20,28 +23,31 @@ the README's verification status. DSH 0.2.2-rc.5 was verified for 0.1.0.
 3. With the Plugin Manager tool, enable these shipped rows if they are disabled (confirm with the user first — this changes the whole profile):
    - `include:speech-to-text`
    - `include:speech-to-text-sensevoice`
+   - `include:speech-to-text-deepseek`
    - `include:api-speech-to-text`
    - `include:ui-voice-input`
 4. Install this directory:
    `plugin_manager { action: "install_bundle", target: "<absolute path to this folder>" }`
-5. Ask the human to allow the microphone in **System Settings → Privacy & Security → Microphone**, and to let SenseVoice download its model on first use — neither can be done from the CLI.
+5. Ask the human to allow the microphone in **System Settings → Privacy & Security → Microphone**, and, if local recognition is selected, to let SenseVoice download its model on first use — neither can be done from the CLI.
+   DSH 0.4's speech-input default is automatic recognition (DeepSeek cloud when an account or API key is available, local SenseVoice otherwise); pick the local provider in the bundle details to keep recordings on this machine.
 6. Verify: `/voice`, click 通话, speak a sentence, pause, then interrupt while it speaks.
 
 ## 1. DSH and speech input
 
 1. Install and open DSH.
-2. Open **Plugins** and enable the four shipped speech-input plugins:
+2. Open **Plugins** and enable the shipped speech-input plugins:
    - **Speech recognition** (`@deepseek-ai/dsh-experimental-speech-to-text`)
    - **Local SenseVoice recognition** (`...-speech-to-text-sensevoice`)
+   - **DeepSeek cloud recognition** (`...-speech-to-text-deepseek`, new in DSH 0.4)
    - **Speech transcription API** (`...-api-speech-to-text`)
    - **Voice recording** (`...-client-ui-voice-input`)
-3. On the first transcription SenseVoice downloads its local model (a few hundred MB; network required). Retry or switch the download source in the recording UI; a fully offline deployment needs its own model directory.
+3. DSH 0.4's default recogniser is automatic: DeepSeek cloud recognition when a DeepSeek account or API key is configured, otherwise local SenseVoice. To keep recordings on this machine, open the **Voice input** bundle details and choose **SenseVoiceSmall (INT8) local recognition**; that writes `speech-to-text.defaultProvider: sensevoice-local` to the profile patch (`$DSH_HOME/profiles/<profile>/cordis.patch.yml`). With local recognition, the first transcription downloads the SenseVoice model (a few hundred MB; network required); retry or switch the download source in the recording UI.
 
-Without these four, the bundle can still speak, but cannot hear you; the call button reports that the transcription service is unavailable.
+Without these plugins, the bundle can still speak, but cannot hear you; the call button reports that the transcription service is unavailable.
 
 ## 2. Install this bundle
 
-1. Unzip `dsh-voice-mac-0.1.0.zip` to get the `dsh-voice-mac` directory.
+1. Unzip `dsh-voice-mac-0.2.1.zip` to get the `dsh-voice-mac` directory.
 2. DSH → **Plugins → Add plugin**, select that directory, then enable **语音对话（macOS）** (Voice mode for macOS).
 3. Open any session, send `/voice`, then click **通话** (Call) next to the composer.
 
@@ -102,7 +108,7 @@ The diagnostic journal and echo probe are hidden (`SHOW_DEBUG_UI` in `client.js`
 | No speech output | Did you send `/voice`? System volume/output device? After `/voice off`, turn it on again |
 | A hint appears after two quiet turns | Voice mode is off or the model did not call `speak`: send `/voice`; a dictation-only call can ignore it |
 | `Not spoken: … speech synthesis exited with …` | Run `/usr/bin/say -v '?'`; the selected voice may be gone. Try `DSH_VOICE_MAC_VOICE=` (unset) or engine `say` |
-| No transcript | Are the four speech-input plugins enabled? Has the SenseVoice model finished downloading? |
+| No transcript | Are the speech-input plugins enabled? If local SenseVoice is selected, has its model finished downloading? If cloud recognition is selected, is a DeepSeek account or API key available? |
 | Microphone does not open | macOS **Privacy & Security → Microphone**; browser site permission; page must be `https://` or `127.0.0.1` |
 | Mic works but the page says permission denied | Electron may hold a stale denial: reset the Microphone entry for DeepSeek Harness and reload the page |
 | Barge-in too eager / too dull | `bargeActiveMs` and `bargeFloor` in `~/.dsh/voice/settings.json` |
@@ -133,16 +139,16 @@ Out-of-range values are ignored and the default is used.
 
 ## 8. Compatibility
 
-- Re-tested on DSH **0.3.0-rc.3** (macOS 26.6.2, arm64); 0.2.2-rc.5 was tested for 0.1.0.
-- `package.json` declares `engines.dsh: ">=0.2.2-rc.5 <0.4.0-0"` and
+- Last re-tested on DSH **0.3.0-rc.3** (macOS 26.6.2, arm64); 0.2.2-rc.5 was tested for 0.1.0. 0.2.1 targets DSH **0.4.0-rc.1** (checked against 0.4.0-rc.2) but was not re-run on macOS hardware in this update.
+- `package.json` declares `engines.dsh: "^0.4.0-rc.1"` and
   `dsh.bundle.platforms: ["darwin"]`; DSH's plugin manager reports or refuses
   versions outside them. A local `link:` install can bypass the platform check,
   so treat the declaration as the contract.
 - The Host half uses `ctx.tools`, `ctx.systemPrompt`, `ctx.webServer` and
   `ctx.commands`; the client half uses the module loader, the
   `conversation.input.left` slot, `inputActions`, `useSessionStatus` and the
-  `speech` remote. Slots and remotes are internal APIs; a DSH release may rename
-  or change them.
+  `speech` remote (`ctx.get('remote:speech')`; DSH 0.4 service keys use `:`).
+  Slots and remotes are internal APIs; a DSH release may rename or change them.
 - After a DSH upgrade: test `/voice`, a call, barge-in and pause. If a slot or
   remote changed, update the plugin and widen the range only after that test.
 
@@ -150,8 +156,11 @@ Out-of-range values are ignored and the default is used.
 
 - The package contains only the plugin code, docs, icon and license (MIT). It
   does **not** contain DSH, SenseVoice/Piper models, or macOS voice assets.
-- Everything runs locally: audio stays in memory and the local temp directory;
-  transcription runs on the host, not in the cloud. `say` renders locally.
+- `say` renders locally. Recordings stay in memory and the local temp directory,
+  but transcription follows the **Voice input** provider you select: DSH 0.4
+  defaults to automatic recognition, which sends audio to DeepSeek cloud ASR when
+  an account or API key is available. Choose the local SenseVoice provider to keep
+  recordings on this machine.
 - Large DSH version differences may break the client-plugin API; prefer a DSH
   close to the tested version.
 - To publish this bundle, see `docs/PUBLISH.md`.
@@ -167,39 +176,43 @@ Out-of-range values are ignored and the default is used.
 重新验证环境：macOS 26.6.2（arm64）、DSH **0.3.0-rc.3**（2026-12-17），官方语音
 输入插件已启用；覆盖安装启用、`/voice` 提示段、`speak` 工具、客户端插槽，以及真实
 通话中的打断和暂停/继续。Piper 引擎未验证。0.2.2-rc.5 是在 0.1.0 时验证的。
+0.2.1 的 DSH 0.4 支持只做了接口核对（0.4.0-rc.1 与 0.4.0-rc.2 安装包），本次没有在
+macOS 实机上重跑；改动是把清单范围改为 `^0.4.0-rc.1`、客户端改用 `remote:speech` 服务键。
 
 ## 给智能体的安装清单
 
 1. 先读 `README.md` 和本文件；这个包是插件，不是完整产品。
 2. 检查 DSH 版本；版本差异过大时客户端插件 API 可能不兼容。
-3. 如果有 Plugin Manager 工具，先把下面四个官方行启用（会改动整个 profile，先
+3. 如果有 Plugin Manager 工具，先把下面五个官方行启用（会改动整个 profile，先
    征求用户同意）：
    - `include:speech-to-text`
    - `include:speech-to-text-sensevoice`
+   - `include:speech-to-text-deepseek`
    - `include:api-speech-to-text`
    - `include:ui-voice-input`
 4. 安装本目录：
    `plugin_manager { action: "install_bundle", target: "<本目录的绝对路径>" }`
-5. 请用户到 **系统设置 → 隐私与安全性 → 麦克风** 允许 DeepSeek Harness，并让
-   SenseVoice 在第一次使用时下载模型——这两步命令行做不了。
+5. 请用户到 **系统设置 → 隐私与安全性 → 麦克风** 允许 DeepSeek Harness；如果选的是
+   本地识别，再让 SenseVoice 在第一次使用时下载模型——这两步命令行做不了。
+   DSH 0.4 的语音输入默认识别服务是“自动”：有 DeepSeek 账号或 API Key 时走云端，否则走本地 SenseVoice。想让录音留在本机，请在插件详情里选本地识别服务。
 6. 验证：`/voice`、点「通话」、说一句、停顿、再在朗读时插话。
 
 ## 一、先确认 DSH 和语音输入
 
 1. 安装并打开 DSH。
-2. 打开 **Plugins（插件）**，启用下面四个官方插件（中文名以界面为准）：
+2. 打开 **Plugins（插件）**，启用下面这些官方语音输入插件（中文名以界面为准）：
    - **语音识别**（`@deepseek-ai/dsh-experimental-speech-to-text`）
    - **SenseVoice 本地识别**（`...-speech-to-text-sensevoice`）
+   - **DeepSeek 云端识别**（`...-speech-to-text-deepseek`，DSH 0.4 新增）
    - **语音转写接口**（`...-api-speech-to-text`）
    - **录音输入**（`...-client-ui-voice-input`）
-3. 第一次转写时，SenseVoice 会下载本地模型（约两百多 MB，需要网络）。下载失败
-   可以在录音界面重试或切换下载源；完全离线部署需要自己准备模型目录并配置路径。
+3. DSH 0.4 默认识别服务是“自动”：已登录 DeepSeek 账号或配置了 DeepSeek API Key 时走云端识别，否则用本地 SenseVoice。想让录音留在本机：打开「语音输入」插件详情，把识别服务选成 **SenseVoiceSmall (INT8) 本地识别**；它会把 `speech-to-text.defaultProvider: sensevoice-local` 写进 profile patch（`$DSH_HOME/profiles/<profile>/cordis.patch.yml`）。用本地识别时，第一次转写会下载 SenseVoice 模型（约两百多 MB，需要网络）；下载失败可以在录音界面重试或切换下载源。
 
-没有这四个插件，本插件能朗读，但**听不到你说话**，通话按钮会提示转写服务不可用。
+没有这些插件，本插件能朗读，但**听不到你说话**，通话按钮会提示转写服务不可用。
 
 ## 二、安装本插件
 
-1. 解压 `dsh-voice-mac-0.1.0.zip`，得到 `dsh-voice-mac` 目录。
+1. 解压 `dsh-voice-mac-0.2.1.zip`，得到 `dsh-voice-mac` 目录。
 2. DSH → **Plugins → Add plugin**，选择这个目录；启用「**语音对话（macOS）**」。
 3. 打开任意会话，输入 `/voice`，然后点输入框左侧的「**通话**」。
 
@@ -256,7 +269,7 @@ node test/host-smoke.mjs
 | 没有朗读 | 是否发过 `/voice`；系统音量和输出设备；`/voice off` 后需重新开 |
 | 通话两轮没有朗读，按钮旁出现提示 | 语音模式没开，或模型没调用 `speak`：先发 `/voice`；只想转写可以忽略这条提示 |
 | `Not spoken: … speech synthesis exited with …` | `/usr/bin/say -v '?'` 看音色是否还在；把 `DSH_VOICE_MAC_VOICE` 清空或改用 `say` 引擎 |
-| 没有转写 | 上面四个语音输入插件是否启用；SenseVoice 模型是否下载完 |
+| 没有转写 | 语音输入插件是否启用；用本地 SenseVoice 时模型是否下载完；用云端识别时是否有可用的 DeepSeek 账号或 API Key |
 | 麦克风打不开 | macOS 隐私与安全性 → 麦克风；浏览器站点权限；页面须是 `https://` 或 `127.0.0.1` |
 | 麦克风正常但页面报权限被拒 | Electron 可能缓存了拒绝：把 DeepSeek Harness 的麦克风权限重置后刷新页面 |
 | 打断太灵敏 / 太钝 | `~/.dsh/voice/settings.json` 里的 `bargeActiveMs`、`bargeFloor` |
@@ -286,22 +299,21 @@ node test/host-smoke.mjs
 
 ## 八、版本兼容
 
-- 重新实测版本：DSH **0.3.0-rc.3**（macOS 26.6.2、arm64）；0.2.2-rc.5 是 0.1.0 时实测的。
-- `package.json` 声明 `engines.dsh: ">=0.2.2-rc.5 <0.4.0-0"` 和
+- 上一次重新实测版本：DSH **0.3.0-rc.3**（macOS 26.6.2、arm64）；0.2.2-rc.5 是 0.1.0 时实测的。0.2.1 面向 DSH **0.4.0-rc.1**（已对照 0.4.0-rc.2 核对），本次没有在 macOS 实机上重跑。
+- `package.json` 声明 `engines.dsh: "^0.4.0-rc.1"` 和
   `dsh.bundle.platforms: ["darwin"]`；版本不符时插件管理器会提示或拒绝。本地
   `link:` 安装可能绕过检查，所以把这些声明当作约定。
 - 宿主端用 `ctx.tools`、`ctx.systemPrompt`、`ctx.webServer`、`ctx.commands`；
   客户端用模块加载器、`conversation.input.left` 插槽、`inputActions`、
-  `useSessionStatus` 和 `speech` remote。插槽和 remote 属于内部接口，DSH 版本
-  升级可能改名或改协议。
+  `useSessionStatus` 和 `speech` remote（`ctx.get('remote:speech')`，DSH 0.4 的关联服务键用冒号）。
+  插槽和 remote 属于内部接口，DSH 版本升级可能改名或改协议。
 - DSH 升级后：先测 `/voice`、通话、打断、暂停；确认没问题再把版本范围放宽。
 
 ## 九、分享边界
 
 - 包里只有插件代码、文档、图标和许可证（MIT）；**不含** DSH、SenseVoice/Piper
   模型和 macOS 音色资源。
-- 插件全程本地：录音只在内存和本机临时目录，转写在 Host 本地完成，不经过云端；
-  `say` 也在本机合成。
+- `say` 在本机合成。录音只存在内存和本机临时目录，但转写走你所选的 **语音输入** 服务：DSH 0.4 默认“自动”，有 DeepSeek 账号或 API Key 时会把音频发到 DeepSeek 云端识别。想让录音不出本机，请选择本地 SenseVoice 识别服务。
 - 对方机器上的 DSH 版本差异较大时，客户端插件的 API 可能不兼容；优先用与测试
   版本接近的 DSH。
 - 想发布这个包，见 `docs/PUBLISH.md`。

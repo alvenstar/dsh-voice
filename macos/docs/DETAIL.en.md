@@ -6,8 +6,9 @@ the output half of a voice conversation, so the agent answers out loud.
 ## Which half this fills
 
 DSH already has the **input** half: the shipped `voice-input` plugins record the
-microphone, transcribe locally with SenseVoice and put the text in the composer.
-The missing half is **output** — the agent saying the reply out loud.
+microphone, transcribe (DSH 0.4 defaults to automatic: DeepSeek cloud when an
+account or API key is available, local SenseVoice otherwise) and put the text in
+the composer. The missing half is **output** — the agent saying the reply out loud.
 
 | Component | Role |
 |---|---|
@@ -110,7 +111,7 @@ press Call → open the microphone once → pause 1.5 s ends the sentence
 | Microphone | Permission denied (`NotAllowedError`), device busy (`NotReadableError`), insecure origin |
 | Recorder | Recorder state error |
 | Endpoint | Peak stays below `speechRms`: the mic is muted or too quiet |
-| Transcription | Voice input plugins disabled, model not prepared |
+| Transcription | Voice input plugins disabled, model not prepared, or no credential for cloud recognition |
 | Audio route | `GET /voice/utterance` 404 (nothing spoken this turn) or an empty WAV |
 | Decode | Corrupt WAV or unsupported sample format |
 | Playback | AudioContext suspended (audio not unlocked) |

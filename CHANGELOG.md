@@ -1,5 +1,25 @@
 # Changelog / 更新日志
 
+## 0.6.1 — 2026-12-30
+
+- DSH 0.4 compatibility: `engines.dsh` is now `^0.4.0-rc.1` (accepts
+  0.4.0-rc.1, 0.4.0-rc.2 and later 0.4.x releases below 0.5.0). The client
+  resolves the speech remote with the Cordis 0.4 service key `remote:speech`
+  (the dotted form is still normalized by the runtime, but it is deprecated).
+- Verified on Windows 11 with DSH 0.4.0-rc.1: the bundle loads and the resident
+  voice reply works. The 0.4.0-rc.2 package was checked for API compatibility,
+  but the call loop was not re-run end to end on 0.4 (the last full hardware
+  test was on 0.2.2-rc.5; see INSTALL.md).
+- Docs note that DSH 0.4's speech-input default is automatic recognition
+  (DeepSeek cloud with an account or API key, local SenseVoice otherwise), and
+  how to pin local SenseVoice in the plugin details.
+
+### 中文
+
+- 兼容 DSH 0.4：`engines.dsh` 改为 `^0.4.0-rc.1`（接受 0.4.0-rc.1、0.4.0-rc.2 以及低于 0.5.0 的后续 0.4.x）。客户端改用 Cordis 0.4 的关联服务键 `remote:speech` 取语音服务（点号写法运行时仍会规范化，但已弃用）。
+- 已在 Windows 11 + DSH 0.4.0-rc.1 验证：插件加载成功，常驻语音朗读正常。0.4.0-rc.2 已对照安装包核对接口兼容性，但通话循环没有在 0.4 上端到端重跑（上一次完整实机测试在 0.2.2-rc.5，见 INSTALL.md）。
+- 文档补充：DSH 0.4 的语音输入默认识别服务是“自动”（有 DeepSeek 账号或 API Key 时走云端，否则本地 SenseVoice），以及在插件详情里固定本地 SenseVoice 的方法。
+
 ## 0.6.0 — 2026-12-17
 
 - DSH 0.3.0-rc.3 compatibility: the voice-mode prompt section reads the Session

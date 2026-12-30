@@ -1,5 +1,26 @@
 # Changelog / 更新日志
 
+## 0.2.1 — 2026-12-30
+
+- DSH 0.4 compatibility, mirroring the Windows bundle's 0.6.1: `engines.dsh`
+  becomes `^0.4.0-rc.1` (accepts 0.4.0-rc.1, 0.4.0-rc.2 and later 0.4.x releases
+  below 0.5.0), and the client resolves the speech remote with the Cordis 0.4
+  service key `remote:speech` (the dotted form is deprecated). The 0.2.0
+  prompt-section fix (`context.session` with the old `context.agent.session`
+  fallback) is kept.
+- Checked against the DSH 0.4.0-rc.1 and 0.4.0-rc.2 packages for API
+  compatibility; this update was not re-run on macOS hardware. The last end-to-end
+  test on macOS remains DSH 0.3.0-rc.3.
+- Docs note that DSH 0.4's speech-input default is automatic recognition
+  (DeepSeek cloud with an account or API key, local SenseVoice otherwise), and
+  how to pin local SenseVoice in the plugin details.
+
+### 中文
+
+- 兼容 DSH 0.4，对应 Windows 包的 0.6.1：`engines.dsh` 改为 `^0.4.0-rc.1`（接受 0.4.0-rc.1、0.4.0-rc.2 以及低于 0.5.0 的后续 0.4.x）；客户端改用 Cordis 0.4 的关联服务键 `remote:speech` 取语音服务（点号写法已弃用）。0.2.0 的提示段修复（优先 `context.session`，保留 `context.agent.session` 兜底）保留。
+- 已对照 DSH 0.4.0-rc.1 和 0.4.0-rc.2 的安装包核对接口兼容性；这次更新没有在 macOS 实机上重跑，macOS 上一次端到端测试仍是 DSH 0.3.0-rc.3。
+- 文档补充：DSH 0.4 的语音输入默认识别服务是“自动”（有 DeepSeek 账号或 API Key 时走云端，否则本地 SenseVoice），以及在插件详情里固定本地 SenseVoice 的方法。
+
 ## 0.2.0 — 2026-12-17
 
 - DSH 0.3.0-rc.3 compatibility: the voice-mode prompt section now reads the

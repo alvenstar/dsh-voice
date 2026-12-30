@@ -1775,12 +1775,15 @@ window.__ModuleLoader__.load({
      * was declared, and the path is mounted by another bundle, so it is looked
      * up lazily — at click time, when it certainly exists if it ever will.
      *
+     * Cordis service keys for associated services use `:` since DSH 0.4
+     * (`remote:speech`); property access stays dotted.
+     *
      * @param {object} ctx - the client context owning the slot.
      * @returns {object | undefined} the speech remote, or undefined.
      */
     function resolveSpeech(ctx) {
       try {
-        const direct = ctx.get('remote.speech')
+        const direct = ctx.get('remote:speech')
         if (direct) return direct
       } catch { /* not a service key */ }
       try {

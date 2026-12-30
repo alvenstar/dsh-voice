@@ -5,8 +5,9 @@ Make the conversation go from reading text to hearing and speaking.
 ## Which half this fills
 
 DSH already has the **input** half: the shipped `voice-input` plugins record the
-microphone, transcribe locally with SenseVoice (`sensevoice-onnx/model.int8.onnx`,
-228 MB) and put the text in the composer. The missing half is **output** — the
+microphone, transcribe (DSH 0.4 defaults to automatic: DeepSeek cloud when an
+account or API key is available, local SenseVoice `sensevoice-onnx/model.int8.onnx`,
+228 MB otherwise) and put the text in the composer. The missing half is **output** — the
 agent saying the reply out loud.
 
 This bundle adds the output half:
@@ -153,7 +154,7 @@ Every stage writes to one journal; a failing stage opens the panel by itself:
 | Microphone | `getUserMedia` and the real parameters (device, echo cancellation, noise suppression, gain, sample rate) | permission denied, device busy, insecure page |
 | Recorder | whether `MediaRecorder` started, clip length, peak | recorder in a bad state |
 | Endpoint | why the sentence ended: 1500 ms silence, 40 s cap, or the threshold never crossed | peak always below `SPEECH_RMS` means a quiet mic or a muted one |
-| Transcription | text from local SenseVoice, or the error | Voice input not enabled, model not ready |
+| Transcription | text from the selected recogniser (local SenseVoice or DeepSeek cloud), or the error | Voice input not enabled, model not ready, or no credential for cloud recognition |
 | Audio route | `GET /voice/utterance` status, `x-voice-rev`, byte count | 404 (no spoken reply this turn), empty WAV |
 | Decode | duration, sample rate, channels | corrupt WAV |
 | Playback | AudioContext state and duration | suspended context (audio not unlocked) |

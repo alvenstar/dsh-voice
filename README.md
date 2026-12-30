@@ -34,8 +34,10 @@ interrupts whatever was playing before.
 Speech comes from a resident Piper worker (local neural TTS, offline, 46-129 ms
 per sentence) and falls back to Windows System.Speech when Piper is unavailable.
 
-The input half is the official `voice-input` plugin (local SenseVoice); enable
-it under **Plugins** to get a full spoken exchange.
+The input half is the official `voice-input` plugin; enable it under **Plugins**
+to get a full spoken exchange. In DSH 0.4 the recogniser defaults to automatic
+(DeepSeek cloud when an account or API key is available, local SenseVoice
+otherwise); choose SenseVoice in the bundle details to keep recordings local.
 
 See `docs/DETAIL.en.md` for behavior and limitations, and `INSTALL.md` for
 installing this bundle together with the voice-input plugins it depends on.
@@ -54,8 +56,9 @@ choosing the `macos/` directory.
 ## Requirements
 
 - Windows 10/11 for the root bundle; macOS 12+ for the port in `macos/`.
-- DSH with the shipped **Voice input** plugins enabled; they provide local
-  SenseVoice transcription and the speech remote this bundle uses.
+- DSH 0.4 (0.4.0-rc.1 or newer in the 0.4 line) with the shipped **Voice input**
+  plugins enabled; they provide transcription (local SenseVoice or DeepSeek
+  cloud, per the selected provider) and the speech remote this bundle uses.
 - Optional: a Piper voice model at
   `~/.dsh/voice/piper/zh_CN-huayan-medium.onnx` for the offline neural voice;
   without it the Windows system voice is used.
@@ -91,7 +94,7 @@ DeepSeek Harness 的语音模式：让智能体开口说话。
 
 朗读优先用常驻的 Piper worker（本地神经 TTS，离线，每句 46–129 毫秒），不可用时回退到 Windows System.Speech。
 
-输入那一半是官方 `voice-input` 插件（本地 SenseVoice）；在 **Plugins** 里启用它才能完成整段语音对话。
+输入那一半是官方 `voice-input` 插件；在 **Plugins** 里启用它才能完成整段语音对话。DSH 0.4 的识别服务默认是“自动”（有 DeepSeek 账号或 API Key 时走云端，否则走本地 SenseVoice）；想让录音留在本机，在插件详情里选本地 SenseVoice。
 
 行为与限制见 `docs/DETAIL.md`，安装与分享说明见 `INSTALL.md`。判停时长、打断窗口和各项阈值在 `~/.dsh/voice/settings.json` 里调（见 `INSTALL.md` 的「调参」一节）。
 
@@ -105,7 +108,7 @@ plugin**，选 `macos/` 目录。
 ## 环境要求
 
 - Windows 10/11 用根目录这个包；macOS 12+ 用 `macos/` 里的移植版。
-- DSH，并启用官方 **语音输入** 系列插件；它们提供本地 SenseVoice 转写和本插件调用的语音服务。
+- DSH 0.4（0.4.0-rc.1 起）并启用官方 **语音输入** 系列插件；它们提供转写（本地 SenseVoice 或 DeepSeek 云端，取决于所选识别服务）和本插件调用的语音服务。
 - 可选：Piper 模型 `~/.dsh/voice/piper/zh_CN-huayan-medium.onnx`；没有就用系统音色。
 
 ## 安装

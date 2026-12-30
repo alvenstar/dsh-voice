@@ -4,7 +4,7 @@
 
 ## 它补的是哪一半
 
-DSH 已经有**输入**这一半：官方的 `voice-input` 插件录音、本地 SenseVoice（`sensevoice-onnx/model.int8.onnx`，228MB）转写、把文字填进输入框。缺的是**输出**这一半——智能体把话念出来。
+DSH 已经有**输入**这一半：官方的 `voice-input` 插件录音、转写（DSH 0.4 默认“自动”：有 DeepSeek 账号或 API Key 时走云端，否则走本地 SenseVoice `sensevoice-onnx/model.int8.onnx`，228MB）、把文字填进输入框。缺的是**输出**这一半——智能体把话念出来。
 
 这个插件补输出：
 
@@ -105,7 +105,7 @@ Add-Type -AssemblyName System.Speech
 | 麦克风 | `getUserMedia` 与拿到的真实参数（设备名、回声消除/降噪/增益、采样率） | 权限被拒（NotAllowedError）、设备被占用（NotReadableError）、页面不是安全上下文 |
 | 录音 | `MediaRecorder` 是否真的开始、录了多长、峰值多少 | 录音器状态异常 |
 | 判停 | 为什么结束这一句：静音 1500 ms、40 秒上限、还是根本没超过阈值 | 峰值一直低于 `SPEECH_RMS` 就是麦克风太小声或没开麦 |
-| 转写 | 本地 SenseVoice 返回的文本，或错误 | Voice input 插件没启用、模型没准备 |
+| 转写 | 语音识别（本地 SenseVoice 或 DeepSeek 云端，取决于所选识别服务）返回的文本，或错误 | Voice input 插件没启用、模型没准备、云端识别没有可用凭据 |
 | 音频路由 | `GET /voice/utterance` 的 HTTP 状态、`x-voice-rev`、字节数 | 404（这一轮没有朗读）、返回空 WAV |
 | 解码 | Web Audio 解出的时长、采样率、声道 | WAV 损坏 |
 | 播放 | AudioContext 状态与时长 | 上下文被挂起（没解锁音频） |
